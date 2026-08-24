@@ -1,0 +1,30 @@
+# dependencies
+/node_modules
+
+# build
+/dist
+*.tsbuildinfo
+
+# prisma generated client
+/src/generated/
+
+# env files
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# misc
+.DS_Store
+
+# AI agent files
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.agents/
+.windsurf/
