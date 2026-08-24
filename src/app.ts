@@ -14,6 +14,10 @@ import recurringExpenseRoutes from "./routes/recurringExpense.routes.js";
 import shoppingListRoutes from "./routes/shoppingList.routes.js";
 import reminderRoutes from "./routes/reminder.routes.js";
 import pushRoutes from "./routes/push.routes.js";
+import debtRoutes from "./routes/debt.routes.js";
+import journalRoutes from "./routes/journal.routes.js";
+import healthReminderRoutes from "./routes/healthReminder.routes.js";
+import documentRoutes from "./routes/document.routes.js";
 
 const app = express();
 
@@ -43,6 +47,10 @@ app.use("/api/recurring-expenses", recurringExpenseRoutes);
 app.use("/api/shopping-lists", shoppingListRoutes);
 app.use("/api/reminders", reminderRoutes);
 app.use("/api/push", pushRoutes);
+app.use("/api/debts", debtRoutes);
+app.use("/api/journal-entries", journalRoutes);
+app.use("/api/health-reminders", healthReminderRoutes);
+app.use("/api/documents", documentRoutes);
 
 app.use(errorHandler);
 

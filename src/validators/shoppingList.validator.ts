@@ -11,6 +11,11 @@ export const updateShoppingListSchema = z.object({
 
 export const addItemSchema = z.object({
   itemId: z.uuid("Select an item"),
+  quantity: z.coerce.number().positive("Quantity must be greater than 0").optional(),
+});
+
+export const updateItemQuantitySchema = z.object({
+  quantity: z.coerce.number().positive("Quantity must be greater than 0").nullable(),
 });
 
 export const checkItemSchema = z.object({
@@ -29,5 +34,6 @@ export const completeListSchema = z.object({
 export type CreateShoppingListInput = z.infer<typeof createShoppingListSchema>;
 export type UpdateShoppingListInput = z.infer<typeof updateShoppingListSchema>;
 export type AddItemInput = z.infer<typeof addItemSchema>;
+export type UpdateItemQuantityInput = z.infer<typeof updateItemQuantitySchema>;
 export type CheckItemInput = z.infer<typeof checkItemSchema>;
 export type CompleteListInput = z.infer<typeof completeListSchema>;

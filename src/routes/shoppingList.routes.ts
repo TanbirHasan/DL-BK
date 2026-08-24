@@ -8,6 +8,7 @@ import {
   addItemSchema,
   checkItemSchema,
   completeListSchema,
+  updateItemQuantitySchema,
 } from "../validators/shoppingList.validator.js";
 
 const router = Router();
@@ -24,5 +25,10 @@ router.post("/:id/items", validate(addItemSchema), shoppingListController.addIte
 router.delete("/items/:itemId", shoppingListController.removeItem);
 router.post("/items/:itemId/check", validate(checkItemSchema), shoppingListController.checkItem);
 router.post("/items/:itemId/uncheck", shoppingListController.uncheckItem);
+router.patch(
+  "/items/:itemId/quantity",
+  validate(updateItemQuantitySchema),
+  shoppingListController.updateItemQuantity
+);
 
 export default router;

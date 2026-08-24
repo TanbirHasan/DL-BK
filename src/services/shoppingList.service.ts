@@ -5,6 +5,7 @@ import type {
   UpdateShoppingListInput,
   CheckItemInput,
   CompleteListInput,
+  UpdateItemQuantityInput,
 } from "../validators/shoppingList.validator.js";
 
 const findOwnedItem = async (userId: string, itemId: string) => {
@@ -16,7 +17,7 @@ const findOwnedItem = async (userId: string, itemId: string) => {
 };
 
 export const create = async (userId: string, input: CreateShoppingListInput) => {
-  let itemsToCreate: { name: string; categoryId: string; itemId: string }[] = [];
+  let itemsToCreate: { name: string; categoryId: string; itemId: string; unit: string | null }[] = [];
 
   if (input.itemIds && input.itemIds.length > 0) {
     const catalogItems = await prisma.item.findMany({
@@ -29,6 +30,7 @@ export const create = async (userId: string, input: CreateShoppingListInput) => 
       name: item.name,
       categoryId: item.categoryId,
       itemId: item.id,
+      unit: item.unit,
     }));
   }
 
@@ -72,12 +74,24 @@ export const remove = async (userId: string, id: string) => {
   await prisma.shoppingList.delete({ where: { id } });
 };
 
-export const addItem = async (userId: string, listId: string, itemId: string) => {
+export const addItem = async (
+  userId: string,
+  listId: string,
+  itemId: string,
+  quantity?: number
+) => {
   await findOwnedList(userId, listId);
   const item = await findOwnedItem(userId, itemId);
 
   return prisma.shoppingListItem.create({
-    data: { name: item.name, categoryId: item.categoryId, itemId: item.id, shoppingListId: listId },
+    data: {
+      name: item.name,
+      categoryId: item.categoryId,
+      itemId: item.id,
+      unit: item.unit,
+      quantity,
+      shoppingListId: listId,
+    },
     include: { category: true },
   });
 };
@@ -96,6 +110,19 @@ const findOwnedListItem = async (userId: string, itemId: string) => {
 export const removeItem = async (userId: string, itemId: string) => {
   await findOwnedListItem(userId, itemId);
   await prisma.shoppingListItem.delete({ where: { id: itemId } });
+};
+
+export const updateItemQuantity = async (
+  userId: string,
+  itemId: string,
+  input: UpdateItemQuantityInput
+) => {
+  await findOwnedListItem(userId, itemId);
+  return prisma.shoppingListItem.update({
+    where: { id: itemId },
+    data: { quantity: input.quantity },
+    include: { category: true },
+  });
 };
 
 export const checkItem = async (userId: string, itemId: string, input: CheckItemInput) => {

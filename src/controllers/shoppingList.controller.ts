@@ -42,9 +42,23 @@ export const addItem = async (req: Request, res: Response, next: NextFunction) =
     const item = await shoppingListService.addItem(
       req.user!.id,
       req.params.id as string,
-      req.body.itemId
+      req.body.itemId,
+      req.body.quantity
     );
     res.status(201).json(item);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateItemQuantity = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const item = await shoppingListService.updateItemQuantity(
+      req.user!.id,
+      req.params.itemId as string,
+      req.body
+    );
+    res.status(200).json(item);
   } catch (err) {
     next(err);
   }

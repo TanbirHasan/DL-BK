@@ -26,6 +26,10 @@ model User {
   shoppingLists     ShoppingList[]
   reminders         Reminder[]
   pushSubscriptions PushSubscription[]
+  debts             Debt[]
+  journalEntries    JournalEntry[]
+  healthReminders   HealthReminder[]
+  documents         DocumentRecord[]
 }
 
 model RefreshToken {
@@ -54,6 +58,7 @@ model Category {
 model Item {
   id         String   @id @default(uuid())
   name       String
+  unit       String?
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   categoryId String
@@ -121,6 +126,8 @@ model ShoppingListItem {
   name           String
   isChecked      Boolean      @default(false)
   price          Decimal?     @db.Decimal(10, 2)
+  quantity       Decimal?     @db.Decimal(10, 2)
+  unit           String?
   shoppingListId String
   shoppingList   ShoppingList @relation(fields: [shoppingListId], references: [id], onDelete: Cascade)
   itemId         String
@@ -160,4 +167,103 @@ model PushSubscription {
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
+}
+
+enum DebtDirection {
+  LENT
+  BORROWED
+}
+
+model Debt {
+  id         String        @id @default(uuid())
+  personName String
+  direction  DebtDirection
+  amount     Decimal       @db.Decimal(10, 2)
+  note       String?
+  date       DateTime
+  isSettled  Boolean       @default(false)
+  settledAt  DateTime?
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+enum JournalMood {
+  GREAT
+  GOOD
+  OKAY
+  LOW
+  STRESSED
+}
+
+model JournalEntry {
+  id        String       @id @default(uuid())
+  title     String
+  content   String
+  mood      JournalMood?
+  entryDate DateTime
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, entryDate])
+}
+
+enum HealthReminderType {
+  MEDICINE
+  DOCTOR
+  WATER
+  EXERCISE
+  OTHER
+}
+
+enum HealthReminderFrequency {
+  ONCE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model HealthReminder {
+  id           String                  @id @default(uuid())
+  title        String
+  notes        String?
+  type         HealthReminderType
+  frequency    HealthReminderFrequency @default(ONCE)
+  dueAt        DateTime
+  notifyBefore Int                     @default(30)
+  isCompleted  Boolean                 @default(false)
+  userId       String
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+}
+
+enum DocumentType {
+  PASSPORT
+  NID
+  INSURANCE
+  WARRANTY
+  LICENSE
+  CERTIFICATE
+  OTHER
+}
+
+model DocumentRecord {
+  id             String       @id @default(uuid())
+  title          String
+  type           DocumentType
+  identifier     String?
+  notes          String?
+  issuer         String?
+  issuedAt       DateTime?
+  expiresAt      DateTime?
+  reminderDate   DateTime?
+  storageLocation String?
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
