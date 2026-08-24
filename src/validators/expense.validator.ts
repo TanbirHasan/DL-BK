@@ -5,7 +5,6 @@ export const createExpenseSchema = z.object({
   note: z.string().max(200).optional(),
   date: z.coerce.date(),
   categoryId: z.uuid("Invalid category"),
-  isRecurring: z.boolean().optional(),
 });
 
 export const updateExpenseSchema = z.object({
@@ -13,7 +12,6 @@ export const updateExpenseSchema = z.object({
   note: z.string().max(200).optional(),
   date: z.coerce.date().optional(),
   categoryId: z.uuid("Invalid category").optional(),
-  isRecurring: z.boolean().optional(),
 });
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;

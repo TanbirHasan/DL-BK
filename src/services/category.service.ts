@@ -33,13 +33,14 @@ export const update = async (userId: string, id: string, input: UpdateCategoryIn
 export const remove = async (userId: string, id: string) => {
   await findOwned(userId, id);
 
-  const [expenseCount, itemCount] = await Promise.all([
+  const [expenseCount, itemCount, recurringExpenseCount] = await Promise.all([
     prisma.expense.count({ where: { categoryId: id } }),
     prisma.item.count({ where: { categoryId: id } }),
+    prisma.recurringExpense.count({ where: { categoryId: id } }),
   ]);
-  if (expenseCount > 0 || itemCount > 0) {
+  if (expenseCount > 0 || itemCount > 0 || recurringExpenseCount > 0) {
     throw new AppError(
-      "Cannot delete a category that has expenses or items linked to it",
+      "Cannot delete a category that has expenses, items, or recurring expenses linked to it",
       409
     );
   }

@@ -10,8 +10,10 @@ import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import itemRoutes from "./routes/item.routes.js";
 import expenseRoutes from "./routes/expense.routes.js";
+import recurringExpenseRoutes from "./routes/recurringExpense.routes.js";
 import shoppingListRoutes from "./routes/shoppingList.routes.js";
 import reminderRoutes from "./routes/reminder.routes.js";
+import pushRoutes from "./routes/push.routes.js";
 
 const app = express();
 
@@ -37,8 +39,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/recurring-expenses", recurringExpenseRoutes);
 app.use("/api/shopping-lists", shoppingListRoutes);
 app.use("/api/reminders", reminderRoutes);
+app.use("/api/push", pushRoutes);
 
 app.use(errorHandler);
 

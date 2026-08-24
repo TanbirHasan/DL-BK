@@ -18,12 +18,14 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  refreshTokens RefreshToken[]
-  categories    Category[]
-  items         Item[]
-  expenses      Expense[]
-  shoppingLists ShoppingList[]
-  reminders     Reminder[]
+  refreshTokens     RefreshToken[]
+  categories        Category[]
+  items             Item[]
+  expenses          Expense[]
+  recurringExpenses RecurringExpense[]
+  shoppingLists     ShoppingList[]
+  reminders         Reminder[]
+  pushSubscriptions PushSubscription[]
 }
 
 model RefreshToken {
@@ -36,14 +38,15 @@ model RefreshToken {
 }
 
 model Category {
-  id        String             @id @default(uuid())
-  name      String
-  userId    String
-  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expenses  Expense[]
-  items     Item[]
-  listItems ShoppingListItem[]
-  createdAt DateTime           @default(now())
+  id                String             @id @default(uuid())
+  name              String
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses          Expense[]
+  recurringExpenses RecurringExpense[]
+  items             Item[]
+  listItems         ShoppingListItem[]
+  createdAt         DateTime           @default(now())
 
   @@unique([userId, name])
 }
@@ -63,18 +66,45 @@ model Item {
 }
 
 model Expense {
-  id          String            @id @default(uuid())
-  amount      Decimal           @db.Decimal(10, 2)
+  id                 String            @id @default(uuid())
+  amount             Decimal           @db.Decimal(10, 2)
+  note               String?
+  date               DateTime
+  userId             String
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId         String
+  category           Category          @relation(fields: [categoryId], references: [id])
+  recurringExpenseId String?
+  recurringExpense   RecurringExpense? @relation(fields: [recurringExpenseId], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  listItem           ShoppingListItem?
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model RecurringExpense {
+  id          String              @id @default(uuid())
+  amount      Decimal             @db.Decimal(10, 2)
   note        String?
-  date        DateTime
-  isRecurring Boolean           @default(false)
   userId      String
-  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   categoryId  String
-  category    Category          @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  listItem    ShoppingListItem?
+  category    Category            @relation(fields: [categoryId], references: [id])
+  frequency   RecurrenceFrequency
+  startDate   DateTime
+  nextRunDate DateTime
+  endDate     DateTime?
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  expenses Expense[]
 }
 
 model ShoppingList {
@@ -115,8 +145,19 @@ model Reminder {
   dueAt        DateTime
   notifyBefore Int          @default(30)
   isCompleted  Boolean      @default(false)
+  notifiedAt   DateTime?
   userId       String
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }
