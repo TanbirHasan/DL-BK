@@ -39,17 +39,12 @@ export const remove = async (req: Request, res: Response, next: NextFunction) =>
 
 export const addItem = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const item = await shoppingListService.addItem(req.user!.id, req.params.id as string, req.body);
+    const item = await shoppingListService.addItem(
+      req.user!.id,
+      req.params.id as string,
+      req.body.itemId
+    );
     res.status(201).json(item);
-  } catch (err) {
-    next(err);
-  }
-};
-
-export const updateItem = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const item = await shoppingListService.updateItem(req.user!.id, req.params.itemId as string, req.body);
-    res.status(200).json(item);
   } catch (err) {
     next(err);
   }
@@ -59,6 +54,41 @@ export const removeItem = async (req: Request, res: Response, next: NextFunction
   try {
     await shoppingListService.removeItem(req.user!.id, req.params.itemId as string);
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const checkItem = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const item = await shoppingListService.checkItem(
+      req.user!.id,
+      req.params.itemId as string,
+      req.body
+    );
+    res.status(200).json(item);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const uncheckItem = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const item = await shoppingListService.uncheckItem(req.user!.id, req.params.itemId as string);
+    res.status(200).json(item);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const completeList = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const items = await shoppingListService.completeList(
+      req.user!.id,
+      req.params.id as string,
+      req.body
+    );
+    res.status(200).json(items);
   } catch (err) {
     next(err);
   }

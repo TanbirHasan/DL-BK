@@ -8,6 +8,7 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import itemRoutes from "./routes/item.routes.js";
 import expenseRoutes from "./routes/expense.routes.js";
 import shoppingListRoutes from "./routes/shoppingList.routes.js";
 import reminderRoutes from "./routes/reminder.routes.js";
@@ -34,6 +35,7 @@ app.get("/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/items", itemRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/shopping-lists", shoppingListRoutes);
 app.use("/api/reminders", reminderRoutes);

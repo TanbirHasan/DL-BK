@@ -81,3 +81,11 @@ export const refresh = async (token: string) => {
 export const logout = async (token: string) => {
   await prisma.refreshToken.deleteMany({ where: { token } });
 };
+
+export const getMe = async (userId: string) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+  return sanitizeUser(user);
+};

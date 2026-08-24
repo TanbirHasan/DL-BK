@@ -57,3 +57,12 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
     next(err);
   }
 };
+
+export const me = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await authService.getMe(req.user!.id);
+    res.status(200).json(user);
+  } catch (err) {
+    next(err);
+  }
+};

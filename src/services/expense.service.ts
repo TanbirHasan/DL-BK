@@ -61,7 +61,18 @@ export const update = async (userId: string, id: string, input: UpdateExpenseInp
 
 export const remove = async (userId: string, id: string) => {
   await findOwned(userId, id);
-  await prisma.expense.delete({ where: { id } });
+
+  const linkedListItem = await prisma.shoppingListItem.findUnique({ where: { expenseId: id } });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.expense.delete({ where: { id } });
+    if (linkedListItem) {
+      await tx.shoppingListItem.update({
+        where: { id: linkedListItem.id },
+        data: { isChecked: false, price: null },
+      });
+    }
+  });
 };
 
 export const getSummary = async (userId: string, year: number, month: number) => {
