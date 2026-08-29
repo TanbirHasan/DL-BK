@@ -5,10 +5,16 @@ import { env } from "../config/env.js";
 
 const REFRESH_COOKIE = "refreshToken";
 
+const isProduction = env.NODE_ENV === "production";
+
 const refreshCookieOptions = {
   httpOnly: true,
-  secure: env.NODE_ENV === "production",
-  sameSite: "lax" as const,
+  // Frontend and backend live on different domains in production (Vercel +
+  // the backend host), so the cookie must be SameSite=None to be sent on
+  // cross-site requests. Browsers require Secure whenever SameSite=None.
+  // Locally both run on localhost, where Lax + non-secure works over http.
+  secure: isProduction,
+  sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
   maxAge: env.REFRESH_TOKEN_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
 };
 
