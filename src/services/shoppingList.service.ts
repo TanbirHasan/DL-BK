@@ -6,6 +6,7 @@ import type {
   CheckItemInput,
   CompleteListInput,
   UpdateItemQuantityInput,
+  UpdateItemPriceInput,
 } from "../validators/shoppingList.validator.js";
 
 const findOwnedItem = async (userId: string, itemId: string) => {
@@ -78,7 +79,8 @@ export const addItem = async (
   userId: string,
   listId: string,
   itemId: string,
-  quantity?: number
+  quantity?: number,
+  price?: number
 ) => {
   await findOwnedList(userId, listId);
   const item = await findOwnedItem(userId, itemId);
@@ -90,6 +92,7 @@ export const addItem = async (
       itemId: item.id,
       unit: item.unit,
       quantity,
+      price,
       shoppingListId: listId,
     },
     include: { category: true },
@@ -125,16 +128,45 @@ export const updateItemQuantity = async (
   });
 };
 
+export const updateItemPrice = async (
+  userId: string,
+  itemId: string,
+  input: UpdateItemPriceInput
+) => {
+  const listItem = await findOwnedListItem(userId, itemId);
+
+  return prisma.$transaction(async (tx) => {
+    if (listItem.expenseId) {
+      if (input.price === null) {
+        throw new AppError("Uncheck the item before clearing its price", 400);
+      }
+      // Keep the already-created expense in sync with the edited price.
+      await tx.expense.update({ where: { id: listItem.expenseId }, data: { amount: input.price } });
+    }
+
+    return tx.shoppingListItem.update({
+      where: { id: itemId },
+      data: { price: input.price },
+      include: { category: true },
+    });
+  });
+};
+
 export const checkItem = async (userId: string, itemId: string, input: CheckItemInput) => {
   const listItem = await findOwnedListItem(userId, itemId);
   if (listItem.isChecked) {
     throw new AppError("Item is already checked off", 400);
   }
 
+  const price = input.price ?? (listItem.price ? Number(listItem.price) : undefined);
+  if (price === undefined) {
+    throw new AppError("Set a price before checking this item off", 400);
+  }
+
   return prisma.$transaction(async (tx) => {
     const expense = await tx.expense.create({
       data: {
-        amount: input.price,
+        amount: price,
         date: new Date(),
         categoryId: listItem.categoryId,
         userId,
@@ -144,7 +176,7 @@ export const checkItem = async (userId: string, itemId: string, input: CheckItem
 
     return tx.shoppingListItem.update({
       where: { id: itemId },
-      data: { isChecked: true, price: input.price, expenseId: expense.id },
+      data: { isChecked: true, price, expenseId: expense.id },
       include: { category: true },
     });
   });
@@ -161,9 +193,10 @@ export const uncheckItem = async (userId: string, itemId: string) => {
       await tx.expense.delete({ where: { id: listItem.expenseId } });
     }
 
+    // Price is intentionally kept (not cleared) so re-checking doesn't require re-entering it.
     return tx.shoppingListItem.update({
       where: { id: itemId },
-      data: { isChecked: false, price: null, expenseId: null },
+      data: { isChecked: false, expenseId: null },
       include: { category: true },
     });
   });

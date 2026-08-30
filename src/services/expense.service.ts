@@ -67,9 +67,10 @@ export const remove = async (userId: string, id: string) => {
   await prisma.$transaction(async (tx) => {
     await tx.expense.delete({ where: { id } });
     if (linkedListItem) {
+      // Price is intentionally kept (not cleared) so re-checking doesn't require re-entering it.
       await tx.shoppingListItem.update({
         where: { id: linkedListItem.id },
-        data: { isChecked: false, price: null },
+        data: { isChecked: false },
       });
     }
   });
