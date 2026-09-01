@@ -59,6 +59,9 @@ model Item {
   id         String   @id @default(uuid())
   name       String
   unit       String?
+  // Optional catalog unit price. When set, adding this item to a list with only
+  // a quantity auto-fills the line price as quantity * price.
+  price      Decimal? @db.Decimal(10, 2)
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   categoryId String
@@ -106,6 +109,11 @@ model RecurringExpense {
   nextRunDate DateTime
   endDate     DateTime?
   isActive    Boolean             @default(true)
+  // DAILY-only: when skipWeekends is true, occurrences that fall on a weekday in
+  // weekendDays (0 = Sunday … 6 = Saturday) are not logged. Defaults to the
+  // Bangladesh weekend (Friday, Saturday).
+  skipWeekends Boolean            @default(false)
+  weekendDays  Int[]              @default([5, 6])
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 

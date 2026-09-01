@@ -17,6 +17,20 @@ const findOwnedItem = async (userId: string, itemId: string) => {
   return item;
 };
 
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Line price from a catalog unit price and a quantity, or undefined when either
+ * is missing. Used to auto-fill a shopping-list item's price.
+ */
+const derivePrice = (
+  unitPrice: { toString(): string } | null,
+  quantity: number | null | undefined
+): number | undefined => {
+  if (unitPrice == null || quantity == null) return undefined;
+  return round2(Number(unitPrice) * quantity);
+};
+
 export const create = async (userId: string, input: CreateShoppingListInput) => {
   let itemsToCreate: { name: string; categoryId: string; itemId: string; unit: string | null }[] = [];
 
@@ -85,6 +99,9 @@ export const addItem = async (
   await findOwnedList(userId, listId);
   const item = await findOwnedItem(userId, itemId);
 
+  // An explicit price always wins; otherwise derive it from quantity * unit price.
+  const resolvedPrice = price ?? derivePrice(item.price, quantity);
+
   return prisma.shoppingListItem.create({
     data: {
       name: item.name,
@@ -92,7 +109,7 @@ export const addItem = async (
       itemId: item.id,
       unit: item.unit,
       quantity,
-      price,
+      price: resolvedPrice,
       shoppingListId: listId,
     },
     include: { category: true },
@@ -120,10 +137,19 @@ export const updateItemQuantity = async (
   itemId: string,
   input: UpdateItemQuantityInput
 ) => {
-  await findOwnedListItem(userId, itemId);
+  const listItem = await findOwnedListItem(userId, itemId);
+
+  // Auto-fill price from the catalog unit price only when none is set yet — a
+  // manually entered price is never overwritten by a quantity change.
+  let price: number | undefined;
+  if (listItem.price == null && input.quantity != null) {
+    const catalogItem = await prisma.item.findUnique({ where: { id: listItem.itemId } });
+    price = derivePrice(catalogItem?.price ?? null, input.quantity);
+  }
+
   return prisma.shoppingListItem.update({
     where: { id: itemId },
-    data: { quantity: input.quantity },
+    data: { quantity: input.quantity, ...(price !== undefined ? { price } : {}) },
     include: { category: true },
   });
 };
@@ -158,7 +184,15 @@ export const checkItem = async (userId: string, itemId: string, input: CheckItem
     throw new AppError("Item is already checked off", 400);
   }
 
-  const price = input.price ?? (listItem.price ? Number(listItem.price) : undefined);
+  let price = input.price ?? (listItem.price ? Number(listItem.price) : undefined);
+  if (price === undefined) {
+    // Last resort: derive from the catalog unit price and this item's quantity.
+    const catalogItem = await prisma.item.findUnique({ where: { id: listItem.itemId } });
+    price = derivePrice(
+      catalogItem?.price ?? null,
+      listItem.quantity ? Number(listItem.quantity) : undefined
+    );
+  }
   if (price === undefined) {
     throw new AppError("Set a price before checking this item off", 400);
   }

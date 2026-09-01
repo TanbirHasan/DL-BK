@@ -8,6 +8,32 @@ import type { RecurrenceFrequency } from "../generated/prisma/enums.js";
 
 const MAX_CATCHUP_RUNS = 12;
 
+const isSkippedWeekend = (
+  date: Date,
+  frequency: RecurrenceFrequency,
+  skipWeekends: boolean,
+  weekendDays: number[]
+): boolean => frequency === "DAILY" && skipWeekends && weekendDays.includes(date.getDay());
+
+/**
+ * Advances `date` day-by-day until it lands on a non-weekend day. Only meaningful
+ * for DAILY templates with skipWeekends enabled; a no-op otherwise.
+ */
+const advancePastWeekend = (
+  date: Date,
+  frequency: RecurrenceFrequency,
+  skipWeekends: boolean,
+  weekendDays: number[]
+): Date => {
+  let cursor = date;
+  // weekendDays can never contain all 7 days (validator caps at 7 unique of
+  // 0–6, and the UI can't select every day), so this terminates.
+  while (isSkippedWeekend(cursor, frequency, skipWeekends, weekendDays)) {
+    cursor = computeNextRunDate(cursor, frequency);
+  }
+  return cursor;
+};
+
 export const computeNextRunDate = (date: Date, frequency: RecurrenceFrequency): Date => {
   const next = new Date(date);
   switch (frequency) {
@@ -41,6 +67,17 @@ export const create = async (userId: string, input: CreateRecurringExpenseInput)
     throw new AppError("End date must be after the start date", 400);
   }
 
+  // Weekend skipping only applies to DAILY templates.
+  const skipWeekends = input.frequency === "DAILY" ? (input.skipWeekends ?? false) : false;
+  const weekendDays = input.weekendDays ?? [5, 6];
+
+  const nextRunDate = advancePastWeekend(
+    input.startDate,
+    input.frequency,
+    skipWeekends,
+    weekendDays
+  );
+
   return prisma.recurringExpense.create({
     data: {
       amount: input.amount,
@@ -48,8 +85,10 @@ export const create = async (userId: string, input: CreateRecurringExpenseInput)
       categoryId: input.categoryId,
       frequency: input.frequency,
       startDate: input.startDate,
-      nextRunDate: input.startDate,
+      nextRunDate,
       endDate: input.endDate,
+      skipWeekends,
+      weekendDays,
       userId,
     },
     include: { category: true },
@@ -80,7 +119,26 @@ export const update = async (userId: string, id: string, input: UpdateRecurringE
   if (input.endDate && input.endDate < existing.startDate) {
     throw new AppError("End date must be after the start date", 400);
   }
-  return prisma.recurringExpense.update({ where: { id }, data: input, include: { category: true } });
+
+  const data: UpdateRecurringExpenseInput & { nextRunDate?: Date } = { ...input };
+
+  // Weekend skipping only applies to DAILY templates; ignore it otherwise.
+  if (existing.frequency !== "DAILY") {
+    delete data.skipWeekends;
+    delete data.weekendDays;
+  } else if (input.skipWeekends !== undefined || input.weekendDays !== undefined) {
+    const skipWeekends = input.skipWeekends ?? existing.skipWeekends;
+    const weekendDays = input.weekendDays ?? existing.weekendDays;
+    // Keep the next run off a newly-excluded weekend day.
+    data.nextRunDate = advancePastWeekend(
+      existing.nextRunDate,
+      existing.frequency,
+      skipWeekends,
+      weekendDays
+    );
+  }
+
+  return prisma.recurringExpense.update({ where: { id }, data, include: { category: true } });
 };
 
 export const remove = async (userId: string, id: string) => {
@@ -114,6 +172,15 @@ export const generateDueExpenses = async (): Promise<number> => {
     while (cursor <= now && runs < MAX_CATCHUP_RUNS) {
       if (template.endDate && cursor > template.endDate) break;
 
+      // Weekend days are advanced over without logging an expense and without
+      // consuming a catch-up slot.
+      if (
+        isSkippedWeekend(cursor, template.frequency, template.skipWeekends, template.weekendDays)
+      ) {
+        cursor = computeNextRunDate(cursor, template.frequency);
+        continue;
+      }
+
       await prisma.$transaction(async (tx) => {
         await tx.expense.create({
           data: {
@@ -137,6 +204,14 @@ export const generateDueExpenses = async (): Promise<number> => {
     while (cursor <= now) {
       cursor = computeNextRunDate(cursor, template.frequency);
     }
+
+    // Don't leave nextRunDate parked on an excluded weekend day.
+    cursor = advancePastWeekend(
+      cursor,
+      template.frequency,
+      template.skipWeekends,
+      template.weekendDays
+    );
 
     await prisma.recurringExpense.update({
       where: { id: template.id },
