@@ -30,6 +30,7 @@ model User {
   journalEntries    JournalEntry[]
   healthReminders   HealthReminder[]
   documents         DocumentRecord[]
+  jobApplications   JobApplication[]
 }
 
 model RefreshToken {
@@ -274,4 +275,27 @@ model DocumentRecord {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+}
+
+enum JobApplicationStatus {
+  APPLIED
+  ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+model JobApplication {
+  id          String               @id @default(uuid())
+  companyName String
+  role        String
+  jobUrl      String?
+  // Free-form paste of the job post: requirements, responsibilities, etc.
+  description String?
+  status      JobApplicationStatus @default(APPLIED)
+  appliedDate DateTime
+  userId      String
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
 }
