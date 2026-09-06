@@ -13,11 +13,20 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
 
 export const getAll = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { month, year, categoryId } = req.query;
+    const { month, year, categoryId, search, minAmount, maxAmount } = req.query;
+    const parseAmount = (value: unknown) => {
+      if (typeof value !== "string" || value.trim() === "") return undefined;
+      const num = Number(value);
+      return Number.isFinite(num) ? num : undefined;
+    };
+    const trimmedSearch = typeof search === "string" ? search.trim() : "";
     const expenses = await expenseService.getAll(req.user!.id, {
       month: month ? Number(month) : undefined,
       year: year ? Number(year) : undefined,
       categoryId: typeof categoryId === "string" ? categoryId : undefined,
+      search: trimmedSearch || undefined,
+      minAmount: parseAmount(minAmount),
+      maxAmount: parseAmount(maxAmount),
     });
     res.status(200).json(expenses);
   } catch (err) {

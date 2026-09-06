@@ -6,6 +6,9 @@ export interface ExpenseFilters {
   month?: number;
   year?: number;
   categoryId?: string;
+  search?: string;
+  minAmount?: number;
+  maxAmount?: number;
 }
 
 const getMonthRange = (year: number, month: number) => {
@@ -34,6 +37,15 @@ export const getAll = async (userId: string, filters: ExpenseFilters) => {
   }
   if (filters.month && filters.year) {
     where.date = getMonthRange(filters.year, filters.month);
+  }
+  if (filters.search) {
+    where.note = { contains: filters.search, mode: "insensitive" };
+  }
+  if (filters.minAmount !== undefined || filters.maxAmount !== undefined) {
+    const amount: Record<string, number> = {};
+    if (filters.minAmount !== undefined) amount.gte = filters.minAmount;
+    if (filters.maxAmount !== undefined) amount.lte = filters.maxAmount;
+    where.amount = amount;
   }
 
   return prisma.expense.findMany({
