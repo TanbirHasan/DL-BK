@@ -31,6 +31,7 @@ model User {
   healthReminders   HealthReminder[]
   documents         DocumentRecord[]
   jobApplications   JobApplication[]
+  incomes           Income[]
 }
 
 model RefreshToken {
@@ -88,6 +89,20 @@ model Expense {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   listItem           ShoppingListItem?
+}
+
+model Income {
+  id        String   @id @default(uuid())
+  amount    Decimal  @db.Decimal(10, 2)
+  source    String
+  note      String?
+  date      DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, date])
 }
 
 enum RecurrenceFrequency {
