@@ -19,6 +19,7 @@ import journalRoutes from "./routes/journal.routes.js";
 import healthReminderRoutes from "./routes/healthReminder.routes.js";
 import documentRoutes from "./routes/document.routes.js";
 import jobApplicationRoutes from "./routes/jobApplication.routes.js";
+import assistantRoutes from "./routes/assistant.routes.js";
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use("/api/journal-entries", journalRoutes);
 app.use("/api/health-reminders", healthReminderRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/job-applications", jobApplicationRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 app.use(errorHandler);
 
