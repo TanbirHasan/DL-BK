@@ -98,3 +98,114 @@ export const answerQuestion = async (
   const answer = await callGemini(buildPrompt(bundle, input.question));
   return { answer, context: bundle };
 };
+
+const assertConfigured = () => {
+  if (!env.GEMINI_API_KEY) {
+    throw new AppError("The AI assistant is not configured on this server.", 503);
+  }
+};
+
+/**
+ * Streams the answer token-by-token. `onContext` fires once with the aggregate
+ * bundle before any text; `onDelta` fires for each chunk of answer text.
+ * Throws AppError before the first callback if setup fails.
+ */
+export const streamAnswer = async (
+  userId: string,
+  input: { question: string; year: number; month: number },
+  callbacks: {
+    onContext: (bundle: InsightsBundle) => void;
+    onDelta: (text: string) => void;
+  },
+) => {
+  assertConfigured();
+  const bundle = await getInsightsBundle(userId, input.year, input.month);
+  callbacks.onContext(bundle);
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:streamGenerateContent?alt=sse`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY as string,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        contents: [{ role: "user", parts: [{ text: buildPrompt(bundle, input.question) }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 800 },
+      }),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    clearTimeout(timeout);
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new AppError("The AI assistant timed out. Please try again.", 504);
+    }
+    throw new AppError("Could not reach the AI service.", 502);
+  }
+
+  if (!res.ok || !res.body) {
+    clearTimeout(timeout);
+    const body = (await res.json().catch(() => ({}))) as GeminiResponse;
+    const detail = body.error?.message ?? `HTTP ${res.status}`;
+    if (res.status === 401 || res.status === 403) {
+      throw new AppError("The AI service rejected the API key. Check GEMINI_API_KEY.", 502);
+    }
+    if (res.status === 429) {
+      throw new AppError("The AI service is rate-limited right now. Try again shortly.", 429);
+    }
+    throw new AppError(`AI service error: ${detail}`, 502);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let emitted = "";
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+        const payload = trimmed.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+
+        let parsed: GeminiResponse;
+        try {
+          parsed = JSON.parse(payload) as GeminiResponse;
+        } catch {
+          continue;
+        }
+        if (parsed.promptFeedback?.blockReason) {
+          throw new AppError("The AI declined to answer that question.", 422);
+        }
+        const piece = parsed.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text ?? "")
+          .join("");
+        if (piece) {
+          emitted += piece;
+          callbacks.onDelta(piece);
+        }
+      }
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (!emitted.trim()) {
+    throw new AppError("The AI returned an empty answer. Please try rephrasing.", 502);
+  }
+};

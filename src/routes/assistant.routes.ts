@@ -10,5 +10,6 @@ const router = Router();
 router.use(protect);
 
 router.post("/query", assistantLimiter, validate(assistantQuerySchema), assistantController.query);
+router.post("/stream", assistantLimiter, validate(assistantQuerySchema), assistantController.stream);
 
 export default router;
