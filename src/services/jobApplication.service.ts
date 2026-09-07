@@ -49,6 +49,7 @@ export const getSummary = async (userId: string) => {
   });
 
   const byStatus: Record<JobApplicationStatus, number> = {
+    NOT_APPLIED: 0,
     APPLIED: 0,
     ASSESSMENT: 0,
     INTERVIEW: 0,

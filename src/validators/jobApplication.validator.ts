@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-const statusEnum = z.enum(["APPLIED", "ASSESSMENT", "INTERVIEW", "OFFER", "REJECTED"]);
+const statusEnum = z.enum([
+  "NOT_APPLIED",
+  "APPLIED",
+  "ASSESSMENT",
+  "INTERVIEW",
+  "OFFER",
+  "REJECTED",
+]);
 
 export const createJobApplicationSchema = z.object({
   companyName: z.string().min(1, "Company name is required").max(150),
@@ -9,6 +16,7 @@ export const createJobApplicationSchema = z.object({
   description: z.string().max(10000).optional(),
   status: statusEnum.optional(),
   appliedDate: z.coerce.date().optional(),
+  deadline: z.coerce.date().nullable().optional(),
 });
 
 export const updateJobApplicationSchema = z.object({
@@ -18,6 +26,7 @@ export const updateJobApplicationSchema = z.object({
   description: z.string().max(10000).nullable().optional(),
   status: statusEnum.optional(),
   appliedDate: z.coerce.date().optional(),
+  deadline: z.coerce.date().nullable().optional(),
 });
 
 export type CreateJobApplicationInput = z.infer<typeof createJobApplicationSchema>;

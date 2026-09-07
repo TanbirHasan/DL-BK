@@ -293,6 +293,7 @@ model DocumentRecord {
 }
 
 enum JobApplicationStatus {
+  NOT_APPLIED
   APPLIED
   ASSESSMENT
   INTERVIEW
@@ -309,6 +310,8 @@ model JobApplication {
   description String?
   status      JobApplicationStatus @default(APPLIED)
   appliedDate DateTime
+  // Optional application deadline; null means "N/A" (no deadline set).
+  deadline    DateTime?
   userId      String
   user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime             @default(now())
