@@ -32,6 +32,8 @@ model User {
   documents         DocumentRecord[]
   jobApplications   JobApplication[]
   incomes           Income[]
+  bills             Bill[]
+  billPayments      BillPayment[]
 }
 
 model RefreshToken {
@@ -52,6 +54,7 @@ model Category {
   recurringExpenses RecurringExpense[]
   items             Item[]
   listItems         ShoppingListItem[]
+  bills             Bill[]
   createdAt         DateTime           @default(now())
 
   @@unique([userId, name])
@@ -89,6 +92,7 @@ model Expense {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   listItem           ShoppingListItem?
+  billPayment        BillPayment?
 }
 
 model Income {
@@ -103,6 +107,57 @@ model Income {
   updatedAt DateTime @updatedAt
 
   @@index([userId, date])
+}
+
+enum BillPaymentStatus {
+  UPCOMING
+  PAID
+  OVERDUE
+}
+
+model Bill {
+  id           String   @id @default(uuid())
+  name         String
+  // Null when isVariable is true (amount is only known at payment time, e.g. an
+  // electricity bill). Required otherwise.
+  amount       Decimal? @db.Decimal(10, 2)
+  isVariable   Boolean  @default(false)
+  // Day of the month the bill is due (1–31). Clamped to the last day for shorter
+  // months when a monthly BillPayment is generated.
+  dueDay       Int
+  // Days before the due date to send a push reminder.
+  notifyBefore Int      @default(2)
+  isActive     Boolean  @default(true)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  payments BillPayment[]
+}
+
+model BillPayment {
+  id         String            @id @default(uuid())
+  billId     String
+  bill       Bill              @relation(fields: [billId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month      Int
+  year       Int
+  dueDate    DateTime
+  status     BillPaymentStatus @default(UPCOMING)
+  amountPaid Decimal?          @db.Decimal(10, 2)
+  paidAt     DateTime?
+  notifiedAt DateTime?
+  expenseId  String?           @unique
+  expense    Expense?          @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([billId, month, year])
+  @@index([userId, year, month])
 }
 
 enum RecurrenceFrequency {
