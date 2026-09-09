@@ -23,6 +23,7 @@ import assistantRoutes from "./routes/assistant.routes.js";
 import incomeRoutes from "./routes/income.routes.js";
 import insightsRoutes from "./routes/insights.routes.js";
 import billRoutes from "./routes/bill.routes.js";
+import agendaRoutes from "./routes/agenda.routes.js";
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use("/api/expenses", expenseRoutes);
 app.use("/api/income", incomeRoutes);
 app.use("/api/insights", insightsRoutes);
 app.use("/api/bills", billRoutes);
+app.use("/api/agenda", agendaRoutes);
 app.use("/api/recurring-expenses", recurringExpenseRoutes);
 app.use("/api/shopping-lists", shoppingListRoutes);
 app.use("/api/reminders", reminderRoutes);
