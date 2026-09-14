@@ -34,6 +34,7 @@ model User {
   incomes           Income[]
   bills             Bill[]
   billPayments      BillPayment[]
+  jobLeads          JobLead[]
 }
 
 model RefreshToken {
@@ -371,4 +372,45 @@ model JobApplication {
   user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
+
+  jobLead JobLead?
+}
+
+enum JobLeadStatus {
+  NEW
+  PROMOTED
+  DISMISSED
+  ARCHIVED
+}
+
+model JobLead {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Exactly what was pasted from the bookmarklet — kept even if AI extraction
+  // fails or the post turns out irrelevant, so nothing captured is ever lost.
+  rawText   String
+  sourceUrl String?
+
+  // Populated by Gemini after capture. All nullable: extraction can fail or
+  // simply not find a field (e.g. no deadline mentioned).
+  isJobPost       Boolean?
+  title           String?
+  companyName     String?
+  location        String?
+  deadline        DateTime?
+  relevance       String?
+  summary         String?
+  processedAt     DateTime?
+  processingError String?
+
+  status                JobLeadStatus   @default(NEW)
+  promotedApplicationId String?         @unique
+  promotedApplication   JobApplication? @relation(fields: [promotedApplicationId], references: [id], onDelete: SetNull)
+
+  capturedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, status, capturedAt])
 }
