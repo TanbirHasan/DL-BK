@@ -2,7 +2,9 @@ import { z } from "zod";
 
 export const captureJobLeadSchema = z.object({
   rawText: z.string().trim().min(10, "Paste a bit more of the post").max(5000),
-  sourceUrl: z.url("Invalid URL").max(500).optional(),
+  // Facebook post URLs routinely carry long tracking query strings, so this
+  // needs real headroom — it's just a "view original post" link, not parsed.
+  sourceUrl: z.url("Invalid URL").max(2000).optional(),
 });
 
 export const promoteJobLeadSchema = z.object({
