@@ -9,6 +9,8 @@ const statusEnum = z.enum([
   "REJECTED",
 ]);
 
+const applicationMethodEnum = z.enum(["EMAIL", "FORM"]);
+
 export const createJobApplicationSchema = z.object({
   companyName: z.string().min(1, "Company name is required").max(150),
   role: z.string().min(1, "Role is required").max(150),
@@ -16,6 +18,7 @@ export const createJobApplicationSchema = z.object({
   description: z.string().max(10000).optional(),
   status: statusEnum.optional(),
   appliedDate: z.coerce.date().optional(),
+  applicationMethod: applicationMethodEnum.nullable().optional(),
   deadline: z.coerce.date().nullable().optional(),
 });
 
@@ -26,6 +29,7 @@ export const updateJobApplicationSchema = z.object({
   description: z.string().max(10000).nullable().optional(),
   status: statusEnum.optional(),
   appliedDate: z.coerce.date().optional(),
+  applicationMethod: applicationMethodEnum.nullable().optional(),
   deadline: z.coerce.date().nullable().optional(),
 });
 
