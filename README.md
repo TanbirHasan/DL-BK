@@ -14,7 +14,32 @@ npm run prisma:migrate:deploy
 npm run ontik:seed
 ```
 
-The seed adds the initial people and projects and reads four placeholder steps from `data/qa-process-flow.json`. Re-running the seed preserves people and projects and refreshes steps by number from the file.
+The seed adds the initial people and projects and loads the checklist, milestones, template catalog and Drive tree from `data/qa-process-flow.json`. Re-running the seed refreshes the source data and preserves existing people, projects, earlier steps, manual framework edits and project progress.
+
+### QA Process Flow
+
+After deploying the updated backend, run `npm run ontik:seed` once against the same database as the backend. The seed installs the framework without adding sample project progress. Open `/ontik/qa-process-flow`, then select a project to track its steps. N/A steps are excluded from the completion percentage.
+
+Automation can include optional `process_progress` entries in a normal ingest. Each entry upserts by project name and checklist ID. Supply `owner_person` as an existing name. Omitted note, owner, and delivery link fields retain their previous values. Send `null` to clear a field. Statuses are `not_started`, `in_progress`, `done`, `blocked`, and `n_a`.
+
+```json
+{
+  "kind": "morning",
+  "run_at": "2026-11-29T09:00:00+06:00",
+  "process_progress": [
+    {
+      "project": "XYPO",
+      "step_id": "QA-14",
+      "status": "done",
+      "owner_person": "Nourin",
+      "note": "Build smoke completed in staging.",
+      "delivery_link": "https://example.com/qa/smoke-run"
+    }
+  ]
+}
+```
+
+To import a full framework through automation, send the contents of `data/qa-process-flow.json` as the optional `process_framework` object. The state endpoint returns the seeded catalog, milestones, steps, folders, and project progress under `process`. See `data/ontik-ingest-example.json` for a payload that also includes the redesigned project and task fields.
 
 ### Ingest and state
 

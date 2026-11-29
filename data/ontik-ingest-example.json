@@ -1,0 +1,88 @@
+{
+  "kind": "night",
+  "run_at": "2026-11-29T18:00:00+06:00",
+  "people": [
+    { "name": "Nourin", "role": "QA trainee", "channel": "discord" }
+  ],
+  "projects": [
+    {
+      "name": "XYPO",
+      "pm_name": "Tashin Parvez",
+      "jira_key": "XYPO",
+      "qa_hours": 260,
+      "tagline": "Delivery operations platform for merchants and riders",
+      "purpose": "Lets merchants place and track deliveries, and lets dispatchers assign riders and monitor every order in real time.",
+      "client_name": "Example Client Ltd",
+      "stage": "Active",
+      "priority": "high",
+      "users_json": [
+        { "name": "Merchant", "description": "Creates and tracks orders", "platform": "Web" },
+        { "name": "Rider", "description": "Accepts and delivers orders", "platform": "Android / iOS" }
+      ],
+      "scope_in_json": [
+        { "module": "Orders", "items": ["Create order", "Cancel order", "Live tracking"] },
+        { "module": "Payments", "items": ["Wallet top-up", "Invoices"] },
+        "Admin reports"
+      ],
+      "scope_out_json": ["Third-party POS integrations", "Multi-currency"],
+      "tech_stack_json": [
+        { "area": "Frontend", "tools": "Next.js, TypeScript" },
+        { "area": "Backend", "tools": "Node.js, PostgreSQL" },
+        { "area": "QA", "tools": "Playwright, Postman" }
+      ],
+      "timeline_json": [
+        { "label": "Kick-off", "detail": "Requirements shared with QA" },
+        { "label": "UAT", "detail": "Planned for the second week of December" }
+      ],
+      "risks_json": ["Rider app release depends on store review time"],
+      "open_questions_json": [
+        { "question": "Is COD in scope for phase 1?", "owner": "Tashin Parvez", "status": "open" }
+      ],
+      "key_facts_json": [
+        { "label": "QA hours", "value": "260" },
+        { "label": "Uptime target", "value": "99.9%" }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "person": "Nourin",
+      "project": "XYPO",
+      "title": "Write test cases for the order flow",
+      "status": "done",
+      "kind": "current",
+      "assigned_date": "2026-11-24",
+      "completed_at": "2026-11-27T15:30:00+06:00",
+      "note": "Shared the sheet on Drive"
+    },
+    {
+      "person": "Nourin",
+      "project": "XYPO",
+      "title": "Try exploratory testing on the rider app",
+      "status": "open",
+      "kind": "suggested",
+      "assigned_date": "2026-11-29"
+    }
+  ],
+  "questions": [
+    {
+      "person": "Nourin",
+      "project": "XYPO",
+      "question": "Which devices did you use for the rider app checks?"
+    }
+  ],
+  "process_progress": [
+    {
+      "project": "XYPO",
+      "step_id": "QA-14",
+      "status": "done",
+      "owner_person": "Nourin",
+      "note": "Build smoke completed in staging.",
+      "delivery_link": "https://example.com/qa/smoke-run"
+    }
+  ],
+  "digest": {
+    "date": "2026-11-29",
+    "body_markdown": "## Done today\n- Reviewed XYPO order flow\n\n## Team and projects now\n- Nourin: writing test cases\n\n## Open items\n- Confirm COD scope"
+  }
+}

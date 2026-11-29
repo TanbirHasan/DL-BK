@@ -441,6 +441,17 @@ enum OntSkillStatus {
   done
 }
 
+enum OntTaskKind {
+  current
+  next
+  suggested
+}
+
+enum OntQuestionStatus {
+  open
+  answered
+}
+
 enum OntRunKind {
   night
   morning
@@ -457,6 +468,8 @@ model OntPerson {
   documents      OntDocument[]
   tasks          OntTask[]
   skills         OntSkill[]
+  questions      OntQuestion[]
+  process_progress OntProcessProgress[]
 
   @@map("ont_people")
 }
@@ -468,12 +481,28 @@ model OntProject {
   status        String?
   jira_key      String?
   qa_hours      Float?
+  // Legacy free-text notes. Kept for existing data; new detail lives in the typed fields below.
   summary       String?
   updated_at    DateTime          @updatedAt
+  tagline       String?
+  purpose       String?
+  client_name   String?
+  stage         String?
+  priority      String?
+  users_json          Json?
+  scope_in_json       Json?
+  scope_out_json      Json?
+  tech_stack_json     Json?
+  timeline_json       Json?
+  risks_json          Json?
+  open_questions_json Json?
+  key_facts_json      Json?
   conversations OntConversation[]
   documents     OntDocument[]
   tasks         OntTask[]
   tickets       OntJiraTicket[]
+  questions     OntQuestion[]
+  process_progress OntProcessProgress[]
 
   @@map("ont_projects")
 }
@@ -525,6 +554,8 @@ model OntTask {
   assigned_date DateTime      @db.Date
   due_date      DateTime?     @db.Date
   note          String?
+  kind          OntTaskKind   @default(current)
+  completed_at  DateTime?
 
   @@unique([person_id, title, assigned_date])
   @@index([project_id, assigned_date])
@@ -579,8 +610,90 @@ model OntProcessStep {
   drive_folder  String?
   checklist_ids String[]
   notes         String?
+  framework_id  String?  @unique
+  phase         String?
+  action        String?
+  deliverable   String?
+  editor_fields Json?
+  progress      OntProcessProgress[]
 
   @@map("ont_process_steps")
+}
+
+model OntProcessFramework {
+  id                   String   @id
+  version              String
+  drive_example_folder String
+  phases               String[]
+  step_ids             String[]
+  document_files       String[]
+  folder_paths         String[]
+  milestone_count      Int
+
+  @@map("ont_process_framework")
+}
+
+model OntProcessMilestone {
+  position Int      @id
+  name     String
+  qa       String
+  delivery String
+  steps    String[]
+
+  @@map("ont_process_milestones")
+}
+
+model OntProcessDocument {
+  file          String   @id
+  folder_path   String
+  kind          String
+  purpose       String
+  refs          String[]
+  framework_ref String
+  based_on      String
+  restricted    Boolean  @default(false)
+  default_usage String[]
+  editor_usage  String[] @default([])
+  note          String?
+
+  @@map("ont_process_documents")
+}
+
+model OntDriveFolder {
+  path        String @id
+  parent_path String?
+  position    Int
+  name        String
+  level       Int
+  when        String
+  holds       String
+
+  @@map("ont_drive_folders")
+}
+
+enum OntProcessStatus {
+  not_started
+  in_progress
+  done
+  blocked
+  n_a
+}
+
+model OntProcessProgress {
+  project_id      String
+  project         OntProject       @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  step_id         String
+  step            OntProcessStep   @relation(fields: [step_id], references: [id], onDelete: Restrict)
+  status          OntProcessStatus @default(not_started)
+  owner_person_id String?
+  owner           OntPerson?        @relation(fields: [owner_person_id], references: [id], onDelete: SetNull)
+  note            String?
+  delivery_link   String?
+  updated_at      DateTime         @updatedAt
+
+  @@id([project_id, step_id])
+  @@index([step_id])
+  @@map("ont_process_progress")
 }
 
 model OntIngestLog {
@@ -597,4 +710,23 @@ model OntIngestLog {
   @@index([status, kind, run_at])
   @@index([recorded_at])
   @@map("ont_ingest_log")
+}
+
+model OntQuestion {
+  id            String            @id @default(uuid())
+  owner_user_id String
+  person_id     String?
+  person        OntPerson?        @relation(fields: [person_id], references: [id], onDelete: SetNull)
+  project_id    String?
+  project       OntProject?       @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  question      String
+  status        OntQuestionStatus @default(open)
+  answer        String?
+  answered_at   DateTime?
+  created_at    DateTime          @default(now())
+
+  @@index([status, created_at])
+  @@index([person_id])
+  @@index([project_id])
+  @@map("ont_questions")
 }

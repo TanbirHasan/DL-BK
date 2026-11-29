@@ -1,60 +1,1051 @@
-[
+{
+ "version": "SQA Process Framework 11.0 / Checklist 11.0",
+ "source_note": "Generated from the Framework, Checklist and Template Index files",
+ "drive_example_folder": "https://drive.google.com/drive/folders/1ffLcz0pTtEf4-8H6jcauUaupkoIwwo_T",
+ "phases": [
+  "Project Initiation",
+  "Product Jamming",
+  "QA Cadence and Jira Setup",
+  "Client Kick-off and Scope Lock",
+  "Test Planning",
+  "Early Test Design",
+  "Sprint Planning",
+  "Detailed Test Design",
+  "Next Sprint Preparation",
+  "Developer Handover",
+  "Build Smoke",
+  "Manual Test",
+  "API Test",
+  "Database Test",
+  "Integration and End-to-End Test",
+  "Automation Test",
+  "Sanity Test",
+  "Exploratory Test",
+  "Performance and Load Test",
+  "Security Test",
+  "Recovery Test",
+  "Defect Reporting",
+  "Code Freeze",
+  "Bug Retest",
+  "Regression Test",
+  "QA Ticket Closure",
+  "User Acceptance Test",
+  "Release Readiness Review",
+  "Deployment and Production Smoke",
+  "Sprint Review and Sign-off",
+  "Release Test Closure",
+  "Sprint Retrospective",
+  "Project Sign-off and Handover"
+ ],
+ "milestones": [
   {
-    "step_no": 1,
-    "title": "Share the requirements",
-    "owner_role": "PM",
-    "input_docs": [
-      "Requirements and acceptance criteria"
-    ],
-    "template_name": "Requirements brief",
-    "drive_folder": "QA / Intake",
-    "checklist_ids": [
-      "QA-01"
-    ],
-    "notes": "Placeholder. The PM shares the scope and acceptance criteria with the QA lead."
+   "name": "Project initiation and pre kick-off",
+   "qa": "Review the pre-sales scope and handover with the PM. Confirm QA ownership, key journeys, dates, access and test environments.",
+   "delivery": "QA Alignment record, open questions and QA Drive folder.",
+   "steps": [
+    "QA-01",
+    "QA-02",
+    "QA-03"
+   ]
   },
   {
-    "step_no": 2,
-    "title": "Plan the QA work",
-    "owner_role": "QA lead",
-    "input_docs": [
-      "Requirements brief"
-    ],
-    "template_name": "QA test plan",
-    "drive_folder": "QA / Planning",
-    "checklist_ids": [
-      "QA-02"
-    ],
-    "notes": "Placeholder. The QA lead agrees on test scope and estimates QA time."
+   "name": "Product jamming",
+   "qa": "Walk through scope with the PM, BA and technical lead. Draft observable acceptance criteria, consider impacted areas and prepare questions for unresolved rules.",
+   "delivery": "Acceptance Criteria document and Requirement Clarification Log.",
+   "steps": [
+    "QA-04",
+    "QA-05"
+   ]
   },
   {
-    "step_no": 3,
-    "title": "Run and record tests",
-    "owner_role": "QA engineer",
-    "input_docs": [
-      "QA test plan",
-      "Test build"
-    ],
-    "template_name": "Test execution log",
-    "drive_folder": "QA / Execution",
-    "checklist_ids": [
-      "QA-03"
-    ],
-    "notes": "Placeholder. The QA engineer records results and links defects."
+   "name": "QA cadence and Jira setup",
+   "qa": "Confirm whether QA runs within each sprint or combines several sprints into one testing cycle. Check stories and subtasks point to criteria and affected areas.",
+   "delivery": "QA cadence decision in project notes and links to the Jira stories.",
+   "steps": [
+    "QA-06"
+   ]
   },
   {
-    "step_no": 4,
-    "title": "Share the QA sign-off",
-    "owner_role": "QA lead",
-    "input_docs": [
-      "Test execution log",
-      "Open defects"
-    ],
-    "template_name": "QA sign-off",
-    "drive_folder": "QA / Sign-off",
-    "checklist_ids": [
-      "QA-04"
-    ],
-    "notes": "Placeholder. The QA lead shares evidence and remaining risks with the PM."
+   "name": "Client kick-off and scope lock",
+   "qa": "Capture the agreed scope and weekly meeting cadence from the PM. Update test scope, assumptions, exclusions and open questions.",
+   "delivery": "Link to client-confirmed scope and meeting notes; updated QA planning inputs.",
+   "steps": [
+    "QA-07"
+   ]
+  },
+  {
+   "name": "After kick-off and early test design",
+   "qa": "Before Sprint 1 development is underway, start sprint-wise happy paths and draft front-end, API and database cases.",
+   "delivery": "Test Plan and Early Test Case Report with links to draft cases.",
+   "steps": [
+    "QA-08",
+    "QA-09"
+   ]
+  },
+  {
+   "name": "Sprint planning and preparation",
+   "qa": "Agree scope, readiness, effort and time for testing, retest and regression. In a one-week sprint, prepare the next sprint on the third working day.",
+   "delivery": "Sprint QA scope, case links and testing schedule.",
+   "steps": [
+    "QA-10",
+    "QA-11",
+    "QA-12"
+   ]
+  },
+  {
+   "name": "Code freeze, test and sprint review",
+   "qa": "In a one-week sprint, confirm the code-freeze build on the fourth working day; test and fix defects, deploy, review results and request QA sign-off on the fifth working day.",
+   "delivery": "Build handover, runs, retest and regression evidence, sprint summary and sign-off.",
+   "steps": [
+    "QA-13",
+    "QA-14",
+    "QA-15",
+    "QA-16",
+    "QA-17",
+    "QA-18",
+    "QA-19",
+    "QA-20",
+    "QA-21",
+    "QA-22",
+    "QA-23",
+    "QA-24",
+    "QA-25",
+    "QA-26",
+    "QA-27",
+    "QA-28",
+    "QA-29",
+    "QA-30",
+    "QA-31",
+    "QA-32",
+    "QA-33",
+    "QA-34"
+   ]
+  },
+  {
+   "name": "Sprint retrospective and project end",
+   "qa": "Review escaped defects and carry-over at the retro. At project end, give the PM the final QA recommendation, test closure and evidence package.",
+   "delivery": "Retro actions, Test Closure Report, Project Sign-off and QA handover index.",
+   "steps": [
+    "QA-35",
+    "QA-36"
+   ]
   }
-]
+ ],
+ "steps": [
+  {
+   "id": "QA-01",
+   "phase": "Project Initiation",
+   "action": "Review the pre-sales handover with the PM. Record the scope, key user journeys, roles, target dates and QA responsibilities. Assign unresolved handover items.",
+   "deliverable": "QA Alignment Record",
+   "owner": "QA + PM/DM",
+   "docs": [
+    "QA Alignment and Handover Notes.xlsx"
+   ]
+  },
+  {
+   "id": "QA-02",
+   "phase": "Project Initiation",
+   "action": "Confirm access to the test environment, test accounts by role, approved test data and build or API links. Assign any missing setup to an owner.",
+   "deliverable": "Environment and test data readiness in the QA Alignment Record",
+   "owner": "QA + Engineering",
+   "docs": [
+    "QA Alignment and Handover Notes.xlsx",
+    "Test Data Register.xlsx",
+    "API Test Data Register.xlsx"
+   ]
+  },
+  {
+   "id": "QA-03",
+   "phase": "Project Initiation",
+   "action": "Follow the Drive Setup tab to create the folders in scope. Save the checklist in 01 Planning and Project Documents. Verify reviewer access and link QA from the Important Links Doc.",
+   "deliverable": "Project Drive folder links recorded in Drive Setup and the Important Links Doc",
+   "owner": "QA + DM",
+   "docs": [
+    "Important Links Doc.docx"
+   ]
+  },
+  {
+   "id": "QA-04",
+   "phase": "Product Jamming",
+   "action": "Walk through the scope with PM, BA and Engineering. Draft acceptance criteria for the main flows, roles, rules and measurable outcomes.",
+   "deliverable": "Acceptance Criteria document in Requirements",
+   "owner": "QA + PM/BA",
+   "docs": [
+    "Acceptance Criteria.docx"
+   ]
+  },
+  {
+   "id": "QA-05",
+   "phase": "Product Jamming",
+   "action": "Log gaps, dependencies and affected areas. Assign unresolved rules and update the relevant criteria when answers are confirmed.",
+   "deliverable": "Requirement Clarification Log",
+   "owner": "QA + PM/BA + Engineering",
+   "docs": [
+    "Requirement Clarification Log.xlsx"
+   ]
+  },
+  {
+   "id": "QA-06",
+   "phase": "QA Cadence and Jira Setup",
+   "action": "Agree sprint-wise or consolidated QA with the PM. For consolidated QA, name the sprints and build to be covered. Verify links between stories, criteria and dated developer subtasks.",
+   "deliverable": "QA cadence decision and linked Jira stories",
+   "owner": "QA + PM + Engineering",
+   "docs": [
+    "QA Alignment and Handover Notes.xlsx"
+   ]
+  },
+  {
+   "id": "QA-07",
+   "phase": "Client Kick-off and Scope Lock",
+   "action": "Capture the scope and meeting cadence confirmed by the PM. Update coverage assumptions and exclusions and link decisions that affect QA.",
+   "deliverable": "Client-confirmed scope reference and updated QA alignment",
+   "owner": "QA + PM",
+   "docs": [
+    "QA Alignment and Handover Notes.xlsx"
+   ]
+  },
+  {
+   "id": "QA-08",
+   "phase": "Test Planning",
+   "action": "Before execution, agree coverage, test types, environments, data, schedule, entry and exit criteria, reporting and known risks. Give gaps an owner.",
+   "deliverable": "Test Plan in 01 Planning and Project Documents",
+   "owner": "QA + QA Lead + PM",
+   "docs": [
+    "Test Plan.docx"
+   ]
+  },
+  {
+   "id": "QA-09",
+   "phase": "Early Test Design",
+   "action": "After kick-off, draft sprint-wise happy paths and applicable front-end, API and database cases. Link the requirements and draft cases, mark assumptions and show what still needs to be written.",
+   "deliverable": "Early Test Case Report in 01 Planning and Project Documents",
+   "owner": "QA",
+   "docs": [
+    "Early Test Case Report.xlsx"
+   ]
+  },
+  {
+   "id": "QA-10",
+   "phase": "Sprint Planning",
+   "action": "Agree sprint scope, affected features, build dependencies and QA effort. Reserve time for execution, retest and regression. Use the agreed cadence from Sprint 2 onward.",
+   "deliverable": "Sprint QA scope, estimates and test window",
+   "owner": "QA + PM + Engineering",
+   "docs": [
+    "Sprint QA Plan.xlsx"
+   ]
+  },
+  {
+   "id": "QA-11",
+   "phase": "Detailed Test Design",
+   "action": "Refine early drafts using the same case IDs. Add negative, boundary, role and state cases as applicable. Link acceptance criteria and select Smoke and Regression cases.",
+   "deliverable": "Reviewed cases and suites with filterable testing types",
+   "owner": "QA + QA Lead",
+   "docs": [
+    "Manual Test Case Workbook.xlsx",
+    "API Test Case Workbook.xlsx"
+   ]
+  },
+  {
+   "id": "QA-12",
+   "phase": "Next Sprint Preparation",
+   "action": "Around D3 in a one-week sprint, review the proposed next sprint with PM and Engineering. Identify missing criteria, dependencies and early cases.",
+   "deliverable": "Next-sprint QA inputs and open questions",
+   "owner": "QA + PM/BA",
+   "docs": [
+    "Sprint QA Plan.xlsx"
+   ]
+  },
+  {
+   "id": "QA-13",
+   "phase": "Developer Handover",
+   "action": "Check Ready for QA handover as soon as a usable part is available. Verify the build, change description, criteria, impact, developer checks and test setup.",
+   "deliverable": "Jira handover or tracked blocker",
+   "owner": "QA + Engineering",
+   "docs": [
+    "Jira QA Ticket and Comment Templates.docx"
+   ]
+  },
+  {
+   "id": "QA-14",
+   "phase": "Build Smoke",
+   "action": "Check build access and core journeys on the test environment. Record the build and whether wider testing can proceed. Escalate blocking failures.",
+   "deliverable": "Smoke run and build readiness result",
+   "owner": "QA",
+   "docs": [
+    "Manual Test Run.xlsx + Evidence/"
+   ]
+  },
+  {
+   "id": "QA-15",
+   "phase": "Manual Test",
+   "action": "Execute applicable UI, functional, negative, boundary, role and platform checks. Record results by case ID and save the run with its evidence in the Manual Test Suite.",
+   "deliverable": "Manual run, evidence and linked defects in 02 Manual Test Suite",
+   "owner": "QA",
+   "docs": [
+    "Manual Test Run.xlsx + Evidence/"
+   ]
+  },
+  {
+   "id": "QA-16",
+   "phase": "API Test",
+   "action": "Verify the agreed contract, endpoint, method, schema, responses and business effects. Save the report or collection result with evidence in the API Test Suite.",
+   "deliverable": "API Test Report or collection run in 03 API Test Suite",
+   "owner": "QA",
+   "docs": [
+    "API Contract and Collection Links.xlsx",
+    "API Test Case Workbook.xlsx",
+    "API Test Report.xlsx + Evidence/"
+   ]
+  },
+  {
+   "id": "QA-17",
+   "phase": "Database Test",
+   "action": "Compare stored results with the expected behaviour. Verify relationships, constraints, state changes and failed-write behaviour where they affect the change.",
+   "deliverable": "Database Test Report or linked database run",
+   "owner": "QA",
+   "docs": [
+    "Database Test Cases and Schema Reference.xlsx",
+    "Database Test Report.xlsx"
+   ]
+  },
+  {
+   "id": "QA-18",
+   "phase": "Integration and End-to-End Test",
+   "action": "Verify the outcome across connected services. Record any downstream effects and note integration paths that are mocked, blocked or unavailable.",
+   "deliverable": "Integration or end-to-end run and evidence",
+   "owner": "QA + Engineering",
+   "docs": [
+    "Focused Test Records.xlsx"
+   ]
+  },
+  {
+   "id": "QA-19",
+   "phase": "Automation Test",
+   "action": "Run the relevant automated suite for the target build or change. Record the pipeline, suite, failures and skipped cases. Track fixes or coverage gaps.",
+   "deliverable": "Pipeline run and automation results, plus code or follow-up link if applicable",
+   "owner": "QA + Engineering",
+   "docs": [
+    "Automation Suite Links.xlsx",
+    "Pipeline Run Log.xlsx"
+   ]
+  },
+  {
+   "id": "QA-20",
+   "phase": "Sanity Test",
+   "action": "For a contained change, verify the changed behaviour and nearby dependencies. Add affected flows to regression if the impact is wider.",
+   "deliverable": "Focused run or Jira test result",
+   "owner": "QA",
+   "docs": [
+    "Focused Test Records.xlsx"
+   ]
+  },
+  {
+   "id": "QA-21",
+   "phase": "Exploratory Test",
+   "action": "Use a time-boxed charter on risky or unclear behaviour. Record the paths tried, findings and candidates for the maintained suites.",
+   "deliverable": "Exploratory session record and linked findings",
+   "owner": "QA",
+   "docs": [
+    "Focused Test Records.xlsx"
+   ]
+  },
+  {
+   "id": "QA-22",
+   "phase": "Performance and Load Test",
+   "action": "Run agreed scenarios against agreed targets in the test environment. Record workload, response times, errors and any limits to interpretation.",
+   "deliverable": "Performance or Load Test Report and run",
+   "owner": "QA + Environment Owner",
+   "docs": [
+    "Performance Scenarios and Targets.xlsx",
+    "Load Test Report.xlsx"
+   ]
+  },
+  {
+   "id": "QA-23",
+   "phase": "Security Test",
+   "action": "Coordinate the agreed security checks with the technical owner. Record findings, limitations and retest needs. Use restricted evidence links where applicable.",
+   "deliverable": "Security Test Report and tracked findings",
+   "owner": "QA + Technical Owner",
+   "docs": [
+    "Security Test Scope and Cases.xlsx",
+    "Security Test Report.xlsx"
+   ]
+  },
+  {
+   "id": "QA-24",
+   "phase": "Recovery Test",
+   "action": "When a restore drill is planned, verify recovery timing and data checks in the approved test environment. Record unresolved gaps.",
+   "deliverable": "Recovery drill result and follow-up items",
+   "owner": "QA + Technical Owner",
+   "docs": [
+    "Focused Test Records.xlsx"
+   ]
+  },
+  {
+   "id": "QA-25",
+   "phase": "Defect Reporting",
+   "action": "Log each defect with reproducible steps, build, environment, expected and actual behavior, impact and evidence. Link the source ticket and run.",
+   "deliverable": "Jira defects and blockers linked to the run",
+   "owner": "QA",
+   "docs": [
+    "Jira QA Ticket and Comment Templates.docx"
+   ]
+  },
+  {
+   "id": "QA-26",
+   "phase": "Code Freeze",
+   "action": "At D4 in the PM weekly model, confirm the freeze build and scope. Identify late changes and what needs fresh verification on the candidate build.",
+   "deliverable": "Release candidate build and late-change impact notes",
+   "owner": "QA + PM + Engineering",
+   "docs": [
+    "Release and Deployment Log.xlsx",
+    "Sprint QA Plan.xlsx"
+   ]
+  },
+  {
+   "id": "QA-27",
+   "phase": "Bug Retest",
+   "action": "Retest the original failure conditions on the fix build. Record the outcome. Close verified fixes or reopen failures with evidence.",
+   "deliverable": "Jira retest result linked to the rerun",
+   "owner": "QA",
+   "docs": [
+    "Jira QA Ticket and Comment Templates.docx"
+   ]
+  },
+  {
+   "id": "QA-28",
+   "phase": "Regression Test",
+   "action": "Run the agreed regression set on the candidate build. Include affected flows and record Pass, Fail, Blocked and Not run counts and remaining risk.",
+   "deliverable": "Regression run and coverage summary",
+   "owner": "QA",
+   "docs": [
+    "Manual Test Run.xlsx + Evidence/"
+   ]
+  },
+  {
+   "id": "QA-29",
+   "phase": "QA Ticket Closure",
+   "action": "Record the tested scope, build, environment, outcome, result counts, unrun checks, and open defect or follow-up links in the Jira ticket.",
+   "deliverable": "Jira closure comment with case, run and evidence links",
+   "owner": "QA",
+   "docs": [
+    "Jira QA Ticket and Comment Templates.docx"
+   ]
+  },
+  {
+   "id": "QA-30",
+   "phase": "User Acceptance Test",
+   "action": "When agreed and at the project’s acceptance milestone, record the designated reviewer’s decision, conditions and open issues.",
+   "deliverable": "UAT result or client acceptance record",
+   "owner": "QA + PM/DM",
+   "docs": [
+    "Focused Test Records.xlsx"
+   ]
+  },
+  {
+   "id": "QA-31",
+   "phase": "Release Readiness Review",
+   "action": "Provide the QA recommendation for the exact release candidate, including coverage gaps and open risks. Link the PM/DM decision and any accepted exceptions.",
+   "deliverable": "QA release recommendation and PM/DM decision record",
+   "owner": "QA + QA Lead + PM/DM",
+   "docs": [
+    "Release and Deployment Log.xlsx"
+   ]
+  },
+  {
+   "id": "QA-32",
+   "phase": "Deployment and Production Smoke",
+   "action": "After each deployment, if the client agrees, run approved basic checks on the main feature in production. Record the deployed build, result and escalation, or the reason it was skipped.",
+   "deliverable": "Production smoke result or documented omission",
+   "owner": "QA + PM/DM",
+   "docs": [
+    "Release and Deployment Log.xlsx"
+   ]
+  },
+  {
+   "id": "QA-33",
+   "phase": "Sprint Review and Sign-off",
+   "action": "Summarize tested sprint scope, run counts, defects, blocked work and carry-over. Link the sprint decision and follow-up owners.",
+   "deliverable": "Sprint Test Summary and sign-off in 08 Test Closure and Handover",
+   "owner": "QA + PM + QA Lead",
+   "docs": [
+    "Sprint Test Summary Report.docx"
+   ]
+  },
+  {
+   "id": "QA-34",
+   "phase": "Release Test Closure",
+   "action": "Finalize the release’s Test Closure Report with results, scope, open defects, QA recommendation, PM/DM decision and any post-deployment smoke. Link the source records.",
+   "deliverable": "Release Test Closure Report in 08 Test Closure and Handover, linked from Jira",
+   "owner": "QA + QA Lead",
+   "docs": [
+    "Release Test Closure Report.docx"
+   ]
+  },
+  {
+   "id": "QA-35",
+   "phase": "Sprint Retrospective",
+   "action": "Review missed defects, blockers and coverage gaps. Assign agreed follow-ups and update the maintained Regression suite as needed.",
+   "deliverable": "Retro actions and updated suite links where applicable",
+   "owner": "QA + Sprint Team",
+   "docs": [
+    "Sprint QA Plan.xlsx"
+   ]
+  },
+  {
+   "id": "QA-36",
+   "phase": "Project Sign-off and Handover",
+   "action": "Reconcile total runs and defect status. Record open risks with owners and review dates, and confirm the PM can open the QA files needed for contract handover.",
+   "deliverable": "Project-wide Test Closure Report, QA handover index and Project Sign-off reference",
+   "owner": "QA + QA Lead + PM/DM",
+   "docs": [
+    "Project Test Closure and QA Handover.docx"
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "folder_path": "1. Deployment",
+   "file": "Release and Deployment Log.xlsx",
+   "kind": "xlsx",
+   "purpose": "Build, release decision, production smoke record per deployment",
+   "refs": [
+    "QA-26",
+    "QA-31",
+    "QA-32"
+   ],
+   "framework_ref": "QA-26, QA-31, QA-32",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "SQA Process Checklist.xlsx",
+   "kind": "xlsx",
+   "purpose": "Master checklist QA-01 to QA-36 plus Drive Setup tab (copy as is)",
+   "refs": [
+    "ALL"
+   ],
+   "framework_ref": "All",
+   "based_on": "10. SQA Process Checklist 11.0"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "QA Alignment and Handover Notes.xlsx",
+   "kind": "xlsx",
+   "purpose": "Alignment checklist (9 sections), handover notes, decisions and risks, auto summary",
+   "refs": [
+    "QA-01",
+    "QA-02",
+    "QA-06",
+    "QA-07"
+   ],
+   "framework_ref": "QA-01, 02, 06, 07",
+   "based_on": "0. QA Alignment (updated)"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Sprint QA Plan.xlsx",
+   "kind": "xlsx",
+   "purpose": "Sprint scope, estimates and test window; next-sprint prep; late changes; retro actions",
+   "refs": [
+    "QA-10",
+    "QA-12",
+    "QA-26",
+    "QA-35"
+   ],
+   "framework_ref": "QA-10, 12, 26, 35",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Jira QA Ticket and Comment Templates.docx",
+   "kind": "docx",
+   "purpose": "QA ticket, handover, blocker, bug, retest and closure comment patterns",
+   "refs": [
+    "QA-13",
+    "QA-25",
+    "QA-27",
+    "QA-29"
+   ],
+   "framework_ref": "QA-13, 25, 27, 29",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Project and PM References.docx",
+   "kind": "docx",
+   "purpose": "Links to scope, criteria, designs, decisions, meeting notes",
+   "refs": [],
+   "framework_ref": "Framework ch.1",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Requirement Clarification Log.xlsx",
+   "kind": "xlsx",
+   "purpose": "Questions, owners, answers, impact on testing",
+   "refs": [
+    "QA-05"
+   ],
+   "framework_ref": "QA-05",
+   "based_on": "1. Requirement Clarification Log (updated)"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Test Plan.docx",
+   "kind": "docx",
+   "purpose": "Cadence, scope, types, environments, entry/exit, estimates, reporting",
+   "refs": [
+    "QA-08"
+   ],
+   "framework_ref": "QA-08",
+   "based_on": "2. Test Plan - Simple (updated)"
+  },
+  {
+   "folder_path": "2. QA / 01 Planning and Project Documents",
+   "file": "Early Test Case Report.xlsx",
+   "kind": "xlsx",
+   "purpose": "Sprint happy paths and draft cases after kick-off (Draft)",
+   "refs": [
+    "QA-09"
+   ],
+   "framework_ref": "QA-09",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 02 Manual Test Suite / 01 Test Cases",
+   "file": "Manual Test Case Workbook.xlsx",
+   "kind": "xlsx",
+   "purpose": "Cases only; UI/Functional/Negative/Boundary, Smoke, Regression flags",
+   "refs": [
+    "QA-11"
+   ],
+   "framework_ref": "QA-11",
+   "based_on": "3. Test Case (updated)"
+  },
+  {
+   "folder_path": "2. QA / 02 Manual Test Suite / 02 Test Runs / [run folder]",
+   "file": "Manual Test Run.xlsx + Evidence/",
+   "kind": "xlsx + evidence/",
+   "purpose": "Results per run: Pass/Fail/Blocked/Not run with auto counts",
+   "refs": [
+    "QA-14",
+    "QA-15",
+    "QA-28"
+   ],
+   "framework_ref": "QA-14, 15, 28",
+   "based_on": "New (split from 3. Test Case)"
+  },
+  {
+   "folder_path": "2. QA / 02 Manual Test Suite / 02 Test Runs",
+   "file": "Focused Test Records.xlsx",
+   "kind": "xlsx",
+   "purpose": "Integration/E2E, Sanity, Exploratory, UAT, Recovery drill records",
+   "refs": [
+    "QA-18",
+    "QA-20",
+    "QA-21",
+    "QA-24",
+    "QA-30"
+   ],
+   "framework_ref": "QA-18, 20, 21, 24, 30",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 02 Manual Test Suite / 03 Test Data",
+   "file": "Test Data Register.xlsx",
+   "kind": "xlsx",
+   "purpose": "Approved test data and where it lives (no passwords)",
+   "refs": [
+    "QA-02"
+   ],
+   "framework_ref": "QA-02",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 03 API Test Suite / 01 API Contracts and Collections",
+   "file": "API Contract and Collection Links.xlsx",
+   "kind": "xlsx",
+   "purpose": "Swagger/OpenAPI and Postman links",
+   "refs": [
+    "QA-16"
+   ],
+   "framework_ref": "QA-16",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 03 API Test Suite / 02 Test Cases",
+   "file": "API Test Case Workbook.xlsx",
+   "kind": "xlsx",
+   "purpose": "API cases only with filterable types",
+   "refs": [
+    "QA-11",
+    "QA-16"
+   ],
+   "framework_ref": "QA-11, 16",
+   "based_on": "5. API Test Report (case part)"
+  },
+  {
+   "folder_path": "2. QA / 03 API Test Suite / 03 Test Runs / [run folder]",
+   "file": "API Test Report.xlsx + Evidence/",
+   "kind": "xlsx + evidence/",
+   "purpose": "Expected vs actual status/response per run",
+   "refs": [
+    "QA-16"
+   ],
+   "framework_ref": "QA-16",
+   "based_on": "5. API Test Report (updated)"
+  },
+  {
+   "folder_path": "2. QA / 03 API Test Suite / 04 Test Data",
+   "file": "API Test Data Register.xlsx",
+   "kind": "xlsx",
+   "purpose": "Approved API inputs and fixtures",
+   "refs": [
+    "QA-02"
+   ],
+   "framework_ref": "QA-02",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 04 Database Test Suite",
+   "file": "Database Test Cases and Schema Reference.xlsx",
+   "kind": "xlsx",
+   "purpose": "Schema reference and DB cases",
+   "refs": [
+    "QA-17"
+   ],
+   "framework_ref": "QA-17",
+   "based_on": "4. Database Test Report (case part)"
+  },
+  {
+   "folder_path": "2. QA / 04 Database Test Suite / Test Runs / [run folder]",
+   "file": "Database Test Report.xlsx",
+   "kind": "xlsx",
+   "purpose": "DB results with verification method and access limits",
+   "refs": [
+    "QA-17"
+   ],
+   "framework_ref": "QA-17",
+   "based_on": "4. Database Test Report (updated)"
+  },
+  {
+   "folder_path": "2. QA / 05 Security Test Suite",
+   "file": "Security Test Scope and Cases.xlsx",
+   "kind": "xlsx",
+   "purpose": "Authorised scope and security cases",
+   "refs": [
+    "QA-23"
+   ],
+   "framework_ref": "QA-23",
+   "based_on": "7.2 Security Test Report (case part)"
+  },
+  {
+   "folder_path": "2. QA / 05 Security Test Suite / Test Runs / [run folder]",
+   "file": "Security Test Report.xlsx",
+   "kind": "xlsx",
+   "purpose": "Findings, severity, restricted evidence pointers",
+   "refs": [
+    "QA-23"
+   ],
+   "framework_ref": "QA-23",
+   "based_on": "7.2 Security Test Report (updated)"
+  },
+  {
+   "folder_path": "2. QA / 06 Performance Test Suite",
+   "file": "Performance Scenarios and Targets.xlsx",
+   "kind": "xlsx",
+   "purpose": "Workload, targets, approval, stop conditions",
+   "refs": [
+    "QA-22"
+   ],
+   "framework_ref": "QA-22",
+   "based_on": "7.1 Load Test Report (scenario part)"
+  },
+  {
+   "folder_path": "2. QA / 06 Performance Test Suite / Test Runs / [run folder]",
+   "file": "Load Test Report.xlsx",
+   "kind": "xlsx",
+   "purpose": "Achieved load, timings, errors, Target met? formula",
+   "refs": [
+    "QA-22"
+   ],
+   "framework_ref": "QA-22",
+   "based_on": "7.1 Load Test Report (updated)"
+  },
+  {
+   "folder_path": "2. QA / 07 Automation Test Suite",
+   "file": "Automation Suite Links.xlsx",
+   "kind": "xlsx",
+   "purpose": "Repo and pipeline links",
+   "refs": [
+    "QA-19"
+   ],
+   "framework_ref": "QA-19",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 07 Automation Test Suite / Test Runs",
+   "file": "Pipeline Run Log.xlsx",
+   "kind": "xlsx",
+   "purpose": "Pipeline runs with failed/skipped checks",
+   "refs": [
+    "QA-19"
+   ],
+   "framework_ref": "QA-19",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "2. QA / 08 Test Closure and Handover / Sprint Test Summaries and Sign-offs",
+   "file": "Sprint Test Summary Report.docx",
+   "kind": "docx",
+   "purpose": "Sprint results, defects, carry-over, sign-off",
+   "refs": [
+    "QA-33"
+   ],
+   "framework_ref": "QA-33",
+   "based_on": "6. Sprint Test Summery Report (updated)"
+  },
+  {
+   "folder_path": "2. QA / 08 Test Closure and Handover / Release Test Closure Reports",
+   "file": "Release Test Closure Report.docx",
+   "kind": "docx",
+   "purpose": "Release scope, results by test type, risks, QA sign-off, PM/DM decision",
+   "refs": [
+    "QA-34"
+   ],
+   "framework_ref": "QA-34",
+   "based_on": "8. Test Closure Report - Simple (updated)"
+  },
+  {
+   "folder_path": "2. QA / 08 Test Closure and Handover / Project Test Closure and QA Handover",
+   "file": "Project Test Closure and QA Handover.docx",
+   "kind": "docx",
+   "purpose": "Roll-up, open risks, evidence index, project sign-off",
+   "refs": [
+    "QA-36"
+   ],
+   "framework_ref": "QA-36",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "3. Requirements",
+   "file": "Acceptance Criteria.docx",
+   "kind": "docx",
+   "purpose": "Given/When/Then scenarios per story",
+   "refs": [
+    "QA-04"
+   ],
+   "framework_ref": "QA-04",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "4. Project Management",
+   "file": "Team Info.xlsx",
+   "kind": "xlsx",
+   "purpose": "Who is who",
+   "refs": [],
+   "framework_ref": "Framework ch.1",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "4. Project Management / Meeting Minutes and Recordings",
+   "file": "Meeting Minutes Template.docx",
+   "kind": "docx",
+   "purpose": "Meeting record with action items",
+   "refs": [],
+   "framework_ref": "Framework ch.1",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "5. Important Links and Credentials",
+   "file": "Important Links Doc.docx",
+   "kind": "docx",
+   "purpose": "All project links (no passwords)",
+   "refs": [
+    "QA-03"
+   ],
+   "framework_ref": "QA-03",
+   "based_on": "New"
+  },
+  {
+   "folder_path": "5. Important Links and Credentials",
+   "file": "Credentials Doc.docx",
+   "kind": "docx",
+   "purpose": "RESTRICTED: access instructions and vault link only",
+   "refs": [],
+   "framework_ref": "Framework ch.1",
+   "based_on": "New"
+  }
+ ],
+ "drive_tree": [
+  {
+   "name": "Project Name/",
+   "level": 0,
+   "when": "Core",
+   "holds": "Shared project folder created by the Delivery Manager."
+  },
+  {
+   "name": "1. Deployment/",
+   "level": 1,
+   "when": "Core",
+   "holds": "Deployment and release references."
+  },
+  {
+   "name": "2. QA/",
+   "level": 1,
+   "when": "Core",
+   "holds": "Link this folder from the Important Links Doc."
+  },
+  {
+   "name": "01 Planning and Project Documents/",
+   "level": 2,
+   "when": "Core",
+   "holds": "Checklist, QA alignment and handover, PM references, clarifications, Test Plan and Early Test Case Report."
+  },
+  {
+   "name": "02 Manual Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "Manual and UI testing."
+  },
+  {
+   "name": "01 Test Cases/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Manual workbook or case tool link. Use filterable types and Smoke and Regression views."
+  },
+  {
+   "name": "02 Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Manual run results with screenshots and recordings as applicable."
+  },
+  {
+   "name": "03 Test Data/",
+   "level": 3,
+   "when": "As needed",
+   "holds": "Approved test data or a link to its location."
+  },
+  {
+   "name": "03 API Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "API contracts, cases and test runs."
+  },
+  {
+   "name": "01 API Contracts and Collections/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "OpenAPI or Swagger reference and Postman collection link where applicable."
+  },
+  {
+   "name": "02 Test Cases/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "API case workbook or linked cases."
+  },
+  {
+   "name": "03 Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "API reports or collection run results with sanitized request and response evidence."
+  },
+  {
+   "name": "04 Test Data/",
+   "level": 3,
+   "when": "As needed",
+   "holds": "Approved API inputs or fixtures."
+  },
+  {
+   "name": "04 Database Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "Database cases and schema references."
+  },
+  {
+   "name": "Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Database reports, actual results and approved evidence."
+  },
+  {
+   "name": "05 Security Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "Security test scope and cases."
+  },
+  {
+   "name": "Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Security reports and links to restricted evidence."
+  },
+  {
+   "name": "06 Performance Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "Workload scenarios and performance targets."
+  },
+  {
+   "name": "Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Load reports and results."
+  },
+  {
+   "name": "07 Automation Test Suite/",
+   "level": 2,
+   "when": "In scope",
+   "holds": "Link the automated suites and code repository."
+  },
+  {
+   "name": "Test Runs/",
+   "level": 3,
+   "when": "In scope",
+   "holds": "Pipeline run results and build references."
+  },
+  {
+   "name": "08 Test Closure and Handover/",
+   "level": 2,
+   "when": "Core",
+   "holds": "Sprint summaries and sign-offs, release closure reports and final QA handover."
+  },
+  {
+   "name": "3. Requirements/",
+   "level": 1,
+   "when": "Core",
+   "holds": "Maintained scope, designs and acceptance criteria. Link these from the planning folder."
+  },
+  {
+   "name": "4. Project Management/",
+   "level": 1,
+   "when": "Core",
+   "holds": "PM records and Team Info."
+  },
+  {
+   "name": "Handover Docs/",
+   "level": 2,
+   "when": "Core",
+   "holds": "PM handover records."
+  },
+  {
+   "name": "Shared With Client/",
+   "level": 2,
+   "when": "Core",
+   "holds": "Agreed client copies placed here by the PM."
+  },
+  {
+   "name": "Meeting Minutes and Recordings/",
+   "level": 2,
+   "when": "Core",
+   "holds": "Meeting records maintained by the PM."
+  },
+  {
+   "name": "5. Important Links and Credentials/",
+   "level": 1,
+   "when": "Core",
+   "holds": "Important Links Doc and restricted Credentials Doc with access instructions and approved storage links."
+  }
+ ]
+}

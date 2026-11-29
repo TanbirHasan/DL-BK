@@ -1,0 +1,127 @@
+{
+  "sprint_loop": [
+    {
+      "label": "Plan",
+      "step_id": "QA-10"
+    },
+    {
+      "label": "Build",
+      "step_id": "QA-13"
+    },
+    {
+      "label": "Test",
+      "step_id": "QA-14"
+    },
+    {
+      "label": "Retest",
+      "step_id": "QA-27"
+    },
+    {
+      "label": "Regression",
+      "step_id": "QA-28"
+    },
+    {
+      "label": "Sign-off",
+      "step_id": "QA-33"
+    },
+    {
+      "label": "Retro",
+      "step_id": "QA-35"
+    }
+  ],
+  "gates": [
+    {
+      "label": "Release readiness",
+      "step_id": "QA-31"
+    },
+    {
+      "label": "Deployment and production smoke",
+      "step_id": "QA-32"
+    },
+    {
+      "label": "Project sign-off and handover",
+      "step_id": "QA-36"
+    }
+  ],
+  "roles": [
+    {
+      "name": "PM / DM",
+      "aliases": [
+        "PM/DM",
+        "PM",
+        "DM",
+        "PM/BA",
+        "Sprint Team"
+      ],
+      "responsibilities": [
+        "Own scope decisions, dates and communication with the client.",
+        "Decide whether to release after reviewing the QA recommendation."
+      ]
+    },
+    {
+      "name": "Technical lead and developers",
+      "aliases": [
+        "Engineering",
+        "Technical Owner",
+        "Environment Owner",
+        "Sprint Team"
+      ],
+      "responsibilities": [
+        "Prepare the build, test environments and technical handover.",
+        "Fix defects and coordinate deployment and rollback readiness."
+      ]
+    },
+    {
+      "name": "QA Lead",
+      "aliases": [
+        "QA Lead",
+        "Sprint Team"
+      ],
+      "responsibilities": [
+        "Set the QA approach and review coverage, risks and evidence.",
+        "Recommend release readiness and coordinate QA sign-off."
+      ]
+    },
+    {
+      "name": "QA engineer",
+      "aliases": [
+        "QA",
+        "Sprint Team"
+      ],
+      "responsibilities": [
+        "Design and run tests, link evidence and report defects.",
+        "Retest fixes, run regression checks and record outcomes."
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "title": "Use four result statuses",
+      "body": "Pass when the expected result is met. Fail when it differs. Blocked when a dependency prevents the check. Not run when the check hasn’t been attempted."
+    },
+    {
+      "title": "Name each run folder",
+      "body": "Include the sprint or release, environment, build, and date or run ID. Store the report and evidence together."
+    },
+    {
+      "title": "Reuse original case IDs",
+      "body": "Smoke and regression runs reference the original test case IDs. Record the selected cases and their results for each run."
+    },
+    {
+      "title": "Keep credentials in the vault",
+      "body": "The restricted Credentials Doc holds the vault link and access instructions only. Use the vault for secrets."
+    },
+    {
+      "title": "Separate recommendation and decision",
+      "body": "QA recommends whether to release based on evidence and remaining risk. The PM or DM makes and records the release decision."
+    },
+    {
+      "title": "Review late changes",
+      "body": "Ask what changed, assess the impacted areas, and agree on the retest and regression scope before recording the decision."
+    },
+    {
+      "title": "Agree on production smoke",
+      "body": "Run production smoke after deployment only with client agreement. Record the approved checks, results and any follow-up."
+    }
+  ]
+}

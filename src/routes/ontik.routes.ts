@@ -1,11 +1,14 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import express, { Router } from "express";
+import { ZodError } from "zod";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { env } from "../config/env.js";
 import prisma from "../lib/prisma.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import { AppError } from "../utils/AppError.js";
-import { countIngestItems, ingest, saveEntry, state, validationMessage, workspace } from "../ontik/repository.js";
+import { lockProcess, patchProcessDocument, patchProcessStep, saveProcessProgress } from "../ontik/process.js";
+import { processProgress, stepCode } from "../ontik/process-validation.js";
+import { countIngestItems, ingest, patchProject, patchQuestion, patchTask, saveEntry, state, validationMessage, workspace } from "../ontik/repository.js";
 import type { EntryType } from "../ontik/repository.js";
 import { entries, entryId, ingestSchema, trainingIdeas } from "../ontik/validation.js";
 
@@ -104,6 +107,43 @@ const edit: RequestHandler = async (req, res) => {
     throw error;
   }
 };
+const patch = (
+  save: (id: string, body: unknown) => Promise<unknown>,
+  idSchema: { safeParse: (value: unknown) => { success: true; data: string } | { success: false } } = entryId,
+): RequestHandler => async (req, res) => {
+  const id = idSchema.safeParse(req.params.id);
+  if (!id.success) throw new AppError("Entry not found.", 404);
+  try {
+    res.json(await save(id.data, req.body));
+  } catch (error) {
+    if (error instanceof ZodError) throw new AppError(validationMessage(error), 400);
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2025") {
+      throw new AppError("Entry not found.", 404);
+    }
+    throw error;
+  }
+};
+router.patch("/workspace/projects/:id", protect, owner, json, patch(patchProject));
+router.patch("/workspace/tasks/:id", protect, owner, json, patch(patchTask));
+router.patch("/workspace/questions/:id", protect, owner, json, patch(patchQuestion));
+router.patch("/workspace/process/steps/:id", protect, owner, json, patch(patchProcessStep, stepCode));
+router.patch("/workspace/process/documents/:id", protect, owner, json, async (req, res) => {
+  if (typeof req.params.id !== "string") throw new AppError("Template not found.", 404);
+  try {
+    res.json(await patchProcessDocument(req.params.id, req.body));
+  } catch (error) {
+    if (error instanceof ZodError) throw new AppError(validationMessage(error), 400);
+    throw error;
+  }
+});
+router.put("/workspace/process/progress", protect, owner, json, async (req, res) => {
+  const parsed = processProgress.safeParse(req.body);
+  if (!parsed.success) throw new AppError(validationMessage(parsed.error), 400);
+  res.json(await prisma.$transaction(async (db) => {
+    await lockProcess(db);
+    return saveProcessProgress(db, parsed.data);
+  }));
+});
 router.post("/workspace/entries/:type", protect, owner, json, edit);
 router.put("/workspace/entries/:type/:id", protect, owner, json, edit);
 
