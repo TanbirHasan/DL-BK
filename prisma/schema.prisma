@@ -441,6 +441,17 @@ enum OntSkillStatus {
   done
 }
 
+enum OntTaskKind {
+  current
+  next
+  suggested
+}
+
+enum OntQuestionStatus {
+  open
+  answered
+}
+
 enum OntRunKind {
   night
   morning
@@ -457,6 +468,7 @@ model OntPerson {
   documents      OntDocument[]
   tasks          OntTask[]
   skills         OntSkill[]
+  questions      OntQuestion[]
 
   @@map("ont_people")
 }
@@ -468,12 +480,27 @@ model OntProject {
   status        String?
   jira_key      String?
   qa_hours      Float?
+  // Legacy free-text notes. Kept for existing data; new detail lives in the typed fields below.
   summary       String?
   updated_at    DateTime          @updatedAt
+  tagline       String?
+  purpose       String?
+  client_name   String?
+  stage         String?
+  priority      String?
+  users_json          Json?
+  scope_in_json       Json?
+  scope_out_json      Json?
+  tech_stack_json     Json?
+  timeline_json       Json?
+  risks_json          Json?
+  open_questions_json Json?
+  key_facts_json      Json?
   conversations OntConversation[]
   documents     OntDocument[]
   tasks         OntTask[]
   tickets       OntJiraTicket[]
+  questions     OntQuestion[]
 
   @@map("ont_projects")
 }
@@ -525,6 +552,8 @@ model OntTask {
   assigned_date DateTime      @db.Date
   due_date      DateTime?     @db.Date
   note          String?
+  kind          OntTaskKind   @default(current)
+  completed_at  DateTime?
 
   @@unique([person_id, title, assigned_date])
   @@index([project_id, assigned_date])
@@ -597,4 +626,23 @@ model OntIngestLog {
   @@index([status, kind, run_at])
   @@index([recorded_at])
   @@map("ont_ingest_log")
+}
+
+model OntQuestion {
+  id            String            @id @default(uuid())
+  owner_user_id String
+  person_id     String?
+  person        OntPerson?        @relation(fields: [person_id], references: [id], onDelete: SetNull)
+  project_id    String?
+  project       OntProject?       @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  question      String
+  status        OntQuestionStatus @default(open)
+  answer        String?
+  answered_at   DateTime?
+  created_at    DateTime          @default(now())
+
+  @@index([status, created_at])
+  @@index([person_id])
+  @@index([project_id])
+  @@map("ont_questions")
 }
