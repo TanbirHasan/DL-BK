@@ -71,6 +71,16 @@
       "question": "Which devices did you use for the rider app checks?"
     }
   ],
+  "process_progress": [
+    {
+      "project": "XYPO",
+      "step_id": "QA-14",
+      "status": "done",
+      "owner_person": "Nourin",
+      "note": "Build smoke completed in staging.",
+      "delivery_link": "https://example.com/qa/smoke-run"
+    }
+  ],
   "digest": {
     "date": "2026-11-29",
     "body_markdown": "## Done today\n- Reviewed XYPO order flow\n\n## Team and projects now\n- Nourin: writing test cases\n\n## Open items\n- Confirm COD scope"
