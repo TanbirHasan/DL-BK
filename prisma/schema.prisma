@@ -421,3 +421,180 @@ model JobLead {
 
   @@index([userId, status, capturedAt])
 }
+
+enum OntChannel {
+  discord
+  jira
+  meeting
+}
+
+enum OntTaskStatus {
+  open
+  doing
+  done
+}
+
+enum OntSkillStatus {
+  assigned
+  learning
+  shown
+  done
+}
+
+enum OntRunKind {
+  night
+  morning
+}
+
+model OntPerson {
+  id             String            @id @default(uuid())
+  name           String            @unique
+  role           String?
+  channel        OntChannel?
+  notes          String?
+  training_ideas String?
+  conversations  OntConversation[]
+  documents      OntDocument[]
+  tasks          OntTask[]
+  skills         OntSkill[]
+
+  @@map("ont_people")
+}
+
+model OntProject {
+  id            String            @id @default(uuid())
+  name          String            @unique
+  pm_name       String?
+  status        String?
+  jira_key      String?
+  qa_hours      Float?
+  summary       String?
+  updated_at    DateTime          @updatedAt
+  conversations OntConversation[]
+  documents     OntDocument[]
+  tasks         OntTask[]
+  tickets       OntJiraTicket[]
+
+  @@map("ont_projects")
+}
+
+model OntConversation {
+  id            String      @id @default(uuid())
+  date          DateTime
+  person_id     String
+  person        OntPerson   @relation(fields: [person_id], references: [id])
+  project_id    String?
+  project       OntProject? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  channel       OntChannel
+  summary       String
+  instruction   String?
+  next_step     String?
+  open_question String?
+  source_ref    String
+
+  @@unique([date, person_id, source_ref])
+  @@index([person_id, date])
+  @@index([project_id, date])
+  @@map("ont_conversations")
+}
+
+model OntDocument {
+  id         String      @id @default(uuid())
+  title      String
+  url        String      @unique
+  project_id String?
+  project    OntProject? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  shared_by  String
+  person     OntPerson   @relation(fields: [shared_by], references: [id])
+  date       DateTime
+  note       String?
+
+  @@index([shared_by, date])
+  @@index([project_id, date])
+  @@map("ont_documents")
+}
+
+model OntTask {
+  id            String        @id @default(uuid())
+  person_id     String
+  person        OntPerson     @relation(fields: [person_id], references: [id])
+  project_id    String?
+  project       OntProject?   @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  title         String
+  status        OntTaskStatus
+  assigned_date DateTime      @db.Date
+  due_date      DateTime?     @db.Date
+  note          String?
+
+  @@unique([person_id, title, assigned_date])
+  @@index([project_id, assigned_date])
+  @@map("ont_tasks")
+}
+
+model OntSkill {
+  id        String         @id @default(uuid())
+  person_id String
+  person    OntPerson      @relation(fields: [person_id], references: [id])
+  skill     String
+  status    OntSkillStatus
+  date      DateTime       @db.Date
+  note      String?
+
+  @@unique([person_id, skill])
+  @@map("ont_skills")
+}
+
+model OntJiraTicket {
+  id         String      @id @default(uuid())
+  key        String      @unique
+  title      String
+  status     String
+  project_id String?
+  project    OntProject? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  assignee   String?
+  updated_at DateTime
+  url        String
+
+  @@index([project_id, updated_at])
+  @@map("ont_jira_tickets")
+}
+
+model OntDailyDigest {
+  id            String     @id @default(uuid())
+  date          DateTime   @unique @db.Date
+  kind          OntRunKind
+  body_markdown String
+  created_at    DateTime   @default(now())
+
+  @@map("ont_daily_digest")
+}
+
+model OntProcessStep {
+  id            String   @id @default(uuid())
+  step_no       Int      @unique
+  title         String
+  owner_role    String
+  input_docs    String[]
+  template_name String?
+  drive_folder  String?
+  checklist_ids String[]
+  notes         String?
+
+  @@map("ont_process_steps")
+}
+
+model OntIngestLog {
+  id                String      @id @default(uuid())
+  run_at            DateTime
+  recorded_at       DateTime    @default(now())
+  kind              OntRunKind?
+  last_seen_discord String?
+  last_seen_jira    String?
+  items_received    Int         @default(0)
+  status            String
+  error             String?
+
+  @@index([status, kind, run_at])
+  @@index([recorded_at])
+  @@map("ont_ingest_log")
+}
