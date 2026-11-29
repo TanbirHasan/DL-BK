@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import prisma from "../lib/prisma.js";
 import { entries } from "./validation.js";
+import { lockProcess, saveProcessDefinition } from "./process.js";
+import { processDefinition } from "./process-validation.js";
 
 const people = [
   { name: "Sadiqul", role: "QA lead" },
@@ -15,22 +17,26 @@ const projects = ["XYPO", "Key Chat", "Monowara", "Dzyne Me", "Pitch Perfect", "
 
 try {
   const file = await readFile(new URL("../../data/qa-process-flow.json", import.meta.url), "utf8");
-  const steps = z.array(entries.process_steps).parse(JSON.parse(file));
-  if (new Set(steps.map((step) => step.step_no)).size !== steps.length) {
+  const source: unknown = JSON.parse(file.replace(/^\uFEFF/, ""));
+  const legacy = Array.isArray(source) ? z.array(entries.process_steps).parse(source) : null;
+  const framework = legacy ? null : processDefinition.parse(source);
+  if (legacy && new Set(legacy.map((step) => step.step_no)).size !== legacy.length) {
     throw new Error("Each QA process step must have a unique step number.");
   }
-  await prisma.$transaction(async (db) => {
+  const counts = await prisma.$transaction(async (db) => {
+    await lockProcess(db);
     for (const person of people) {
       await db.ontPerson.upsert({ where: { name: person.name }, create: person, update: {} });
     }
     for (const name of projects) {
       await db.ontProject.upsert({ where: { name }, create: { name }, update: {} });
     }
-    for (const step of steps) {
-      await db.ontProcessStep.upsert({ where: { step_no: step.step_no }, create: step, update: step });
+    for (const step of legacy ?? []) {
+      await db.ontProcessStep.upsert({ where: { step_no: step.step_no }, create: step, update: {} });
     }
-  });
-  console.log(`Seeded ${people.length} people, ${projects.length} projects and ${steps.length} process steps.`);
+    return framework ? saveProcessDefinition(db, framework) : { steps: legacy!.length };
+  }, { timeout: 60_000 });
+  console.log(`Seeded ${people.length} people, ${projects.length} projects and QA framework:`, counts);
 } finally {
   await prisma.$disconnect();
 }

@@ -469,6 +469,7 @@ model OntPerson {
   tasks          OntTask[]
   skills         OntSkill[]
   questions      OntQuestion[]
+  process_progress OntProcessProgress[]
 
   @@map("ont_people")
 }
@@ -501,6 +502,7 @@ model OntProject {
   tasks         OntTask[]
   tickets       OntJiraTicket[]
   questions     OntQuestion[]
+  process_progress OntProcessProgress[]
 
   @@map("ont_projects")
 }
@@ -608,8 +610,90 @@ model OntProcessStep {
   drive_folder  String?
   checklist_ids String[]
   notes         String?
+  framework_id  String?  @unique
+  phase         String?
+  action        String?
+  deliverable   String?
+  editor_fields Json?
+  progress      OntProcessProgress[]
 
   @@map("ont_process_steps")
+}
+
+model OntProcessFramework {
+  id                   String   @id
+  version              String
+  drive_example_folder String
+  phases               String[]
+  step_ids             String[]
+  document_files       String[]
+  folder_paths         String[]
+  milestone_count      Int
+
+  @@map("ont_process_framework")
+}
+
+model OntProcessMilestone {
+  position Int      @id
+  name     String
+  qa       String
+  delivery String
+  steps    String[]
+
+  @@map("ont_process_milestones")
+}
+
+model OntProcessDocument {
+  file          String   @id
+  folder_path   String
+  kind          String
+  purpose       String
+  refs          String[]
+  framework_ref String
+  based_on      String
+  restricted    Boolean  @default(false)
+  default_usage String[]
+  editor_usage  String[] @default([])
+  note          String?
+
+  @@map("ont_process_documents")
+}
+
+model OntDriveFolder {
+  path        String @id
+  parent_path String?
+  position    Int
+  name        String
+  level       Int
+  when        String
+  holds       String
+
+  @@map("ont_drive_folders")
+}
+
+enum OntProcessStatus {
+  not_started
+  in_progress
+  done
+  blocked
+  n_a
+}
+
+model OntProcessProgress {
+  project_id      String
+  project         OntProject       @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  step_id         String
+  step            OntProcessStep   @relation(fields: [step_id], references: [id], onDelete: Restrict)
+  status          OntProcessStatus @default(not_started)
+  owner_person_id String?
+  owner           OntPerson?        @relation(fields: [owner_person_id], references: [id], onDelete: SetNull)
+  note            String?
+  delivery_link   String?
+  updated_at      DateTime         @updatedAt
+
+  @@id([project_id, step_id])
+  @@index([step_id])
+  @@map("ont_process_progress")
 }
 
 model OntIngestLog {

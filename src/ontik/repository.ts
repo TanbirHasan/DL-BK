@@ -3,6 +3,7 @@ import prisma from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
+import { lockProcess, readProcess, saveProcessDefinition, saveProcessProgress } from "./process.js";
 import { entries, projectPatch, questionPatch, taskPatch, type ingestSchema } from "./validation.js";
 
 export type EntryType = keyof typeof entries;
@@ -26,13 +27,12 @@ async function optionalPersonId(db: Prisma.TransactionClient, name: string | nul
 }
 
 // The validated JSON lists are plain JSON already; Prisma only needs them typed as input JSON.
-const jsonFields = [
-  "users_json", "scope_in_json", "scope_out_json", "tech_stack_json", "timeline_json",
-  "risks_json", "open_questions_json", "key_facts_json",
-] as const;
-type ProjectJson = Pick<Prisma.OntProjectUncheckedUpdateInput, (typeof jsonFields)[number]>;
+type ProjectJsonField =
+  | "users_json" | "scope_in_json" | "scope_out_json" | "tech_stack_json"
+  | "timeline_json" | "risks_json" | "open_questions_json" | "key_facts_json";
+type ProjectJson = Pick<Prisma.OntProjectUncheckedUpdateInput, ProjectJsonField>;
 export function projectData<T extends Record<string, unknown>>(values: T) {
-  return values as Omit<T, (typeof jsonFields)[number]> & ProjectJson;
+  return values as Omit<T, ProjectJsonField> & ProjectJson;
 }
 
 async function taskCompletion(db: Prisma.TransactionClient, id: string | undefined, status: string, given: Date | null | undefined) {
@@ -125,7 +125,7 @@ export async function saveEntry(db: Prisma.TransactionClient, type: EntryType, i
     }
     case "process_steps": {
       const data = entries.process_steps.parse(input);
-      return id ? db.ontProcessStep.update({ where: { id }, data })
+      return id ? db.ontProcessStep.update({ where: { id, AND: [{ framework_id: null }] }, data })
         : db.ontProcessStep.upsert({ where: { step_no: data.step_no }, create: data, update: data });
     }
   }
@@ -134,13 +134,14 @@ export async function saveEntry(db: Prisma.TransactionClient, type: EntryType, i
 const ingestTypes = ["people", "projects", "conversations", "documents", "tasks", "skills", "questions", "jira_tickets"] as const;
 
 export function countIngestItems(data: z.output<typeof ingestSchema>) {
-  return ingestTypes.reduce((sum, type) => sum + (data[type]?.length ?? 0), data.digest ? 1 : 0);
+  return ingestTypes.reduce((sum, type) => sum + (data[type]?.length ?? 0),
+    Number(Boolean(data.digest)) + Number(Boolean(data.process_framework)) + (data.process_progress?.length ?? 0));
 }
 
 export async function ingest(raw: z.input<typeof ingestSchema>, data: z.output<typeof ingestSchema>) {
   return prisma.$transaction(async (db) => {
     // Serialize retries so two identical requests can both succeed.
-    await db.$executeRaw`SELECT pg_advisory_xact_lock(524380219)`;
+    await lockProcess(db);
     const counts = {
       people: 0, projects: 0, conversations: 0, documents: 0, tasks: 0, skills: 0, questions: 0, jira_tickets: 0, digest: 0,
     };
@@ -150,6 +151,11 @@ export async function ingest(raw: z.input<typeof ingestSchema>, data: z.output<t
         counts[type]++;
       }
     }
+    const processCounts = {
+      ...(data.process_framework && { process_framework: await saveProcessDefinition(db, data.process_framework) }),
+      ...(data.process_progress && { process_progress: data.process_progress.length }),
+    };
+    for (const progress of data.process_progress ?? []) await saveProcessProgress(db, progress);
     if (raw.digest) {
       const existing = await db.ontDailyDigest.findUnique({ where: { date: data.digest!.date } });
       // The night brief takes precedence over a morning brief for the same day.
@@ -164,7 +170,7 @@ export async function ingest(raw: z.input<typeof ingestSchema>, data: z.output<t
         last_seen_jira: data.last_seen?.jira, items_received: countIngestItems(data), status: "success",
       },
     });
-    return counts;
+    return { ...counts, ...processCounts };
   }, { timeout: 30_000 });
 }
 
@@ -173,28 +179,36 @@ const taskWhere: Prisma.OntTaskWhereInput = { status: { in: ["open", "doing"] } 
 export async function state() {
   const cursorOrder = [{ run_at: "desc" }, { recorded_at: "desc" }] as const;
   return prisma.$transaction(async (db) => {
-    const [latest_ingest, discord, jira, open_tasks, conversations, latest_digest, projects, open_questions] = await Promise.all([
-      db.ontIngestLog.findFirst({ orderBy: [{ recorded_at: "desc" }, { id: "desc" }] }),
-      db.ontIngestLog.findFirst({ where: { status: "success", last_seen_discord: { not: null } }, orderBy: [...cursorOrder] }),
-      db.ontIngestLog.findFirst({ where: { status: "success", last_seen_jira: { not: null } }, orderBy: [...cursorOrder] }),
-      db.ontTask.findMany({ where: taskWhere, include: { person: true, project: true }, orderBy: [{ due_date: "asc" }, { assigned_date: "desc" }] }),
-      db.ontConversation.findMany({
-        where: { date: { gte: new Date(Date.now() - 7 * 86400 * 1000), lte: new Date() } },
-        include: { person: true, project: true }, orderBy: { date: "desc" },
-      }),
-      db.ontDailyDigest.findFirst({ orderBy: { date: "desc" } }),
-      db.ontProject.findMany({ orderBy: { updated_at: "desc" } }),
-      db.ontQuestion.findMany({ where: { status: "open" }, include: { person: true, project: true }, orderBy: { created_at: "desc" } }),
-    ]);
+    const latest_ingest = await db.ontIngestLog.findFirst({ orderBy: [{ recorded_at: "desc" }, { id: "desc" }] });
+    const discord = await db.ontIngestLog.findFirst({
+      where: { status: "success", last_seen_discord: { not: null } }, orderBy: [...cursorOrder],
+    });
+    const jira = await db.ontIngestLog.findFirst({
+      where: { status: "success", last_seen_jira: { not: null } }, orderBy: [...cursorOrder],
+    });
+    const open_tasks = await db.ontTask.findMany({
+      where: taskWhere, include: { person: true, project: true }, orderBy: [{ due_date: "asc" }, { assigned_date: "desc" }],
+    });
+    const now = new Date();
+    const conversations = await db.ontConversation.findMany({
+      where: { date: { gte: new Date(now.getTime() - 7 * 86400 * 1000), lte: now } },
+      include: { person: true, project: true }, orderBy: { date: "desc" },
+    });
+    const latest_digest = await db.ontDailyDigest.findFirst({ orderBy: { date: "desc" } });
+    const projects = await db.ontProject.findMany({ orderBy: { updated_at: "desc" } });
+    const open_questions = await db.ontQuestion.findMany({
+      where: { status: "open" }, include: { person: true, project: true }, orderBy: { created_at: "desc" },
+    });
+    const process = await readProcess(db);
     return {
       latest_ingest, last_seen: { discord: discord?.last_seen_discord ?? null, jira: jira?.last_seen_jira ?? null },
-      open_tasks, conversations, latest_digest, projects, open_questions,
+      open_tasks, conversations, latest_digest, projects, open_questions, process,
     };
   }, { isolationLevel: "RepeatableRead" });
 }
 
 export async function workspace() {
-  const [people, projects, conversations, documents, tasks, skills, jira_tickets, digests, process_steps, questions, latestNight, latestSuccess] =
+  const [people, projects, conversations, documents, tasks, skills, jira_tickets, digests, process_steps, questions, latestNight, latestSuccess, process] =
     await Promise.all([
       prisma.ontPerson.findMany({ orderBy: { name: "asc" } }),
       prisma.ontProject.findMany({ orderBy: { updated_at: "desc" } }),
@@ -204,12 +218,13 @@ export async function workspace() {
       prisma.ontSkill.findMany({ orderBy: { date: "desc" } }),
       prisma.ontJiraTicket.findMany({ orderBy: { updated_at: "desc" } }),
       prisma.ontDailyDigest.findMany({ orderBy: { date: "desc" } }),
-      prisma.ontProcessStep.findMany({ orderBy: { step_no: "asc" } }),
+      prisma.ontProcessStep.findMany({ where: { framework_id: null }, orderBy: { step_no: "asc" } }),
       prisma.ontQuestion.findMany({ orderBy: { created_at: "desc" } }),
       prisma.ontIngestLog.findFirst({ where: { kind: "night", status: "success" }, orderBy: { run_at: "desc" }, select: { run_at: true } }),
       prisma.ontIngestLog.findFirst({ where: { status: "success" }, orderBy: { run_at: "desc" }, select: { run_at: true } }),
+      prisma.$transaction(readProcess, { isolationLevel: "RepeatableRead" }),
     ]);
-  return { people, projects, conversations, documents, tasks, skills, jira_tickets, digests, process_steps, questions, latestNight, latestSuccess };
+  return { people, projects, conversations, documents, tasks, skills, jira_tickets, digests, process_steps, questions, latestNight, latestSuccess, process };
 }
 
 // Partial updates: only the provided fields change, so a section editor cannot wipe the rest of a record.

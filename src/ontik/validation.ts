@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { processDefinition, processProgress } from "./process-validation.js";
+import { safeLink as url, scrub } from "./validation-common.js";
+
+export { scrub } from "./validation-common.js";
 
 const label = z.string().trim().min(1).max(200);
 const summary = z.string().trim().min(1).max(4000);
@@ -8,18 +12,8 @@ const kind = z.enum(["night", "morning"]);
 const timestamp = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 const day = z.iso.date().transform((value) => new Date(value));
 const date = z.union([timestamp, day]);
-const credentialParameter = /^(?:access[_-]?token|auth(?:orization)?|api[_-]?key|password|secret|signature|sig|token|x-amz-(?:credential|security-token|signature))$/i;
-const url = z.url({ protocol: /^https?$/, normalize: true }).max(2048)
-  .refine((value) => {
-    if (!URL.canParse(value)) return false;
-    const link = new URL(value);
-    return !link.username && !link.password && ![...link.searchParams.keys()].some((key) => credentialParameter.test(key));
-  }, "Use a link without embedded credentials.");
 const personProject = { person: label, project: label.nullish() };
 
-// Never keep credentials that were pasted into free text (e.g. "password: abc123", "login: a / pw: b").
-const secretText = /\b(pass(?:word|wd)?|pwd|pw|secret|api[_ -]?key|token)\b\s*[:=]\s*\S+/gi;
-export const scrub = (value: string) => value.replace(secretText, (_m, key: string) => `${key}: [removed]`);
 const text = (max: number) => z.string().trim().min(1).max(max).transform(scrub);
 const short = text(300);
 const long = text(4000);
@@ -104,6 +98,8 @@ export const ingestSchema = z.strictObject({
   skills: z.array(entries.skills).max(1000).optional(),
   questions: z.array(entries.questions).max(1000).optional(),
   jira_tickets: z.array(entries.jira_tickets).max(1000).optional(),
+  process_framework: processDefinition.optional(),
+  process_progress: z.array(processProgress).max(1000).optional(),
   digest: entries.digests.omit({ kind: true }).optional(),
 });
 
