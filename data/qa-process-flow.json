@@ -1,0 +1,60 @@
+[
+  {
+    "step_no": 1,
+    "title": "Share the requirements",
+    "owner_role": "PM",
+    "input_docs": [
+      "Requirements and acceptance criteria"
+    ],
+    "template_name": "Requirements brief",
+    "drive_folder": "QA / Intake",
+    "checklist_ids": [
+      "QA-01"
+    ],
+    "notes": "Placeholder. The PM shares the scope and acceptance criteria with the QA lead."
+  },
+  {
+    "step_no": 2,
+    "title": "Plan the QA work",
+    "owner_role": "QA lead",
+    "input_docs": [
+      "Requirements brief"
+    ],
+    "template_name": "QA test plan",
+    "drive_folder": "QA / Planning",
+    "checklist_ids": [
+      "QA-02"
+    ],
+    "notes": "Placeholder. The QA lead agrees on test scope and estimates QA time."
+  },
+  {
+    "step_no": 3,
+    "title": "Run and record tests",
+    "owner_role": "QA engineer",
+    "input_docs": [
+      "QA test plan",
+      "Test build"
+    ],
+    "template_name": "Test execution log",
+    "drive_folder": "QA / Execution",
+    "checklist_ids": [
+      "QA-03"
+    ],
+    "notes": "Placeholder. The QA engineer records results and links defects."
+  },
+  {
+    "step_no": 4,
+    "title": "Share the QA sign-off",
+    "owner_role": "QA lead",
+    "input_docs": [
+      "Test execution log",
+      "Open defects"
+    ],
+    "template_name": "QA sign-off",
+    "drive_folder": "QA / Sign-off",
+    "checklist_ids": [
+      "QA-04"
+    ],
+    "notes": "Placeholder. The QA lead shares evidence and remaining risks with the PM."
+  }
+]

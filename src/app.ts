@@ -25,6 +25,7 @@ import insightsRoutes from "./routes/insights.routes.js";
 import billRoutes from "./routes/bill.routes.js";
 import agendaRoutes from "./routes/agenda.routes.js";
 import jobLeadRoutes from "./routes/jobLead.routes.js";
+import ontikRoutes from "./routes/ontik.routes.js";
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use(
     credentials: true,
   })
 );
+app.use("/api/ontik", ontikRoutes);
 app.use(express.json());
 app.use(cookieParser());
 
